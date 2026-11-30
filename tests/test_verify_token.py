@@ -689,8 +689,6 @@ class TestSessionTokenAlgorithms:
             verify(_token(signing_key, alg, _RSA_KID), _options())
 
         assert exc_info.value.reason == TokenVerificationErrorReason.TOKEN_INVALID_SIGNATURE
-        # Refetching cannot make the key verify another algorithm, so the
-        # key-rotation retry is skipped.
         assert jwks.calls == 1
 
     @pytest.mark.parametrize('signing_key, alg, pem_key', [
@@ -779,23 +777,18 @@ class TestSessionTokenJwksRefetch:
         assert exc_info.value.reason == TokenVerificationErrorReason.JWK_KID_MISMATCH
         assert jwks.calls == 3
 
-    def test_signature_failure_refetches_jwks_and_retries_once(self, verify, jwks):
-        # The cached key for the kid is stale; the refetched JWKS has the new one.
+    def test_signature_failure_does_not_refetch_jwks(self, verify, jwks):
+        # The cached key for the kid is stale and the JWKS now has the new one,
+        # but like @clerk/backend a bad signature is final until the cache expires.
         jwks.serve([_jwk(_OTHER_RSA_KEY, _RSA_KID, 'RS256')], [_rsa_jwk()])
+        options = _options()
 
-        payload = verify(_token(_RSA_KEY, 'RS256', _RSA_KID), _options())
+        for _ in range(2):
+            with pytest.raises(TokenVerificationError) as exc_info:
+                verify(_token(_RSA_KEY, 'RS256', _RSA_KID), options)
+            assert exc_info.value.reason == TokenVerificationErrorReason.TOKEN_INVALID_SIGNATURE
 
-        assert payload['sub'] == 'user_123'
-        assert jwks.calls == 2
-
-    def test_signature_failure_after_refetch_is_rejected(self, verify, jwks):
-        jwks.serve([_jwk(_OTHER_RSA_KEY, _RSA_KID, 'RS256')])
-
-        with pytest.raises(TokenVerificationError) as exc_info:
-            verify(_token(_RSA_KEY, 'RS256', _RSA_KID), _options())
-
-        assert exc_info.value.reason == TokenVerificationErrorReason.TOKEN_INVALID_SIGNATURE
-        assert jwks.calls == 2
+        assert jwks.calls == 1
 
     def test_cache_is_scoped_per_api_version(self, verify, jwks):
         jwks.serve([_ec_jwk()])

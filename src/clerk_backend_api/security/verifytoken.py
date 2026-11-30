@@ -41,8 +41,7 @@ class _VerificationKey(NamedTuple):
 
 class _KeyAlgorithmMismatchError(jwt.InvalidSignatureError):
     """ The key cannot verify the token's algorithm (for example an RSA key and
-    an ES256 token). Reported as an invalid signature, but refetching the JWKS
-    cannot fix it, so it does not trigger the key-rotation retry. """
+    an ES256 token). Reported as an invalid signature. """
 
 
 __jwkcache: Cache[Dict[str, _VerificationKey]] = Cache()
@@ -257,15 +256,7 @@ def _verify_session_token(token: str, options: VerifyTokenOptions) -> Dict[str, 
         if key is not None:
             return _decode_token(token, key, options)
 
-        key = _get_remote_jwt_key(token, options)
-        try:
-            return _decode_token(token, key, options)
-        except _KeyAlgorithmMismatchError:
-            raise
-        except jwt.InvalidSignatureError:
-            # Key rotation: refetch the JWKS, bypassing the cache, and retry once
-            key = _get_remote_jwt_key(token, options, force_refresh=True)
-            return _decode_token(token, key, options)
+        return _decode_token(token, _get_remote_jwt_key(token, options), options)
 
     except jwt.PyJWTError as e:
         raise _token_verification_error(e) from e
@@ -334,25 +325,25 @@ def _cache_jwks(options: VerifyTokenOptions, jwks: Any) -> Dict[str, _Verificati
     return verification_keys
 
 
-def _get_remote_jwt_key(token: str, options: VerifyTokenOptions, force_refresh: bool = False) -> _VerificationKey:
+def _get_remote_jwt_key(token: str, options: VerifyTokenOptions) -> _VerificationKey:
     """ Retrieve the JWKS key matching the token's kid from Clerk's Backend API.
 
     Served from the instance's cache when it holds the kid. A kid missing from
-    the cache (or force_refresh) refetches the JWKS once before failing, so a
-    key added since the last fetch is picked up.
+    the cache refetches the JWKS once before failing, so a key added since the
+    last fetch is picked up. A bad signature never refetches, as in
+    @clerk/backend: a key rotated under the same kid is picked up when the
+    cache expires.
 
     Args:
         token (str): The token from which to extract the kid.
-        force_refresh (bool): Skip the cache and refetch the JWKS.
     """
     kid = _token_header(token).get('kid')
     if not isinstance(kid, str):
         raise TokenVerificationError(TokenVerificationErrorReason.JWK_KID_MISMATCH)
 
-    if not force_refresh:
-        cached = __jwkcache.get(_jwks_cache_key(options))
-        if cached is not None and kid in cached:
-            return cached[kid]
+    cached = __jwkcache.get(_jwks_cache_key(options))
+    if cached is not None and kid in cached:
+        return cached[kid]
 
     keys = _cache_jwks(options, _fetch_jwks(options))
     if kid in keys:
@@ -380,15 +371,7 @@ async def _verify_session_token_async(token: str, options: VerifyTokenOptions) -
         if key is not None:
             return _decode_token(token, key, options)
 
-        key = await _get_remote_jwt_key_async(token, options)
-        try:
-            return _decode_token(token, key, options)
-        except _KeyAlgorithmMismatchError:
-            raise
-        except jwt.InvalidSignatureError:
-            # Key rotation: refetch the JWKS, bypassing the cache, and retry once
-            key = await _get_remote_jwt_key_async(token, options, force_refresh=True)
-            return _decode_token(token, key, options)
+        return _decode_token(token, await _get_remote_jwt_key_async(token, options), options)
 
     except jwt.PyJWTError as e:
         raise _token_verification_error(e) from e
@@ -446,18 +429,15 @@ async def _fetch_jwks_async(options: VerifyTokenOptions) -> Dict[str, Any]:
             raise TokenVerificationError(TokenVerificationErrorReason.JWK_FAILED_TO_LOAD) from e
 
 
-async def _get_remote_jwt_key_async(
-    token: str, options: VerifyTokenOptions, force_refresh: bool = False
-) -> _VerificationKey:
+async def _get_remote_jwt_key_async(token: str, options: VerifyTokenOptions) -> _VerificationKey:
     """ Async variant of _get_remote_jwt_key. """
     kid = _token_header(token).get('kid')
     if not isinstance(kid, str):
         raise TokenVerificationError(TokenVerificationErrorReason.JWK_KID_MISMATCH)
 
-    if not force_refresh:
-        cached = __jwkcache.get(_jwks_cache_key(options))
-        if cached is not None and kid in cached:
-            return cached[kid]
+    cached = __jwkcache.get(_jwks_cache_key(options))
+    if cached is not None and kid in cached:
+        return cached[kid]
 
     keys = _cache_jwks(options, await _fetch_jwks_async(options))
     if kid in keys:
