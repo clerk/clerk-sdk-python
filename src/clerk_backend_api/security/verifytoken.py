@@ -4,7 +4,6 @@ import hashlib
 import logging
 import re
 import threading
-import time
 from datetime import timedelta
 from typing import Any, Dict, NamedTuple, Optional, Tuple, Union
 
@@ -59,23 +58,6 @@ _refresh_generation: Dict[str, int] = {}
 _sync_refresh_locks: Dict[str, threading.Lock] = {}
 _async_refresh_locks: Dict[Tuple[str, int], asyncio.Lock] = {}
 _refresh_locks_guard = threading.Lock()
-
-
-# A kid missing from a set fetched this recently is rejected without another
-# fetch, so tokens carrying made-up kids cannot each cost a JWKS request.
-_JWKS_REFETCH_COOLDOWN_SECONDS = 30
-_last_refresh_at: Dict[str, float] = {}
-_clock = time.monotonic
-
-
-def _in_refetch_cooldown(scope: str) -> bool:
-    last = _last_refresh_at.get(scope)
-    return last is not None and _clock() - last < _JWKS_REFETCH_COOLDOWN_SECONDS
-
-
-def _refreshed(scope: str, generation: int) -> None:
-    _last_refresh_at[scope] = _clock()
-    _refresh_generation[scope] = generation + 1
 
 
 def _sync_refresh_lock(scope: str) -> threading.Lock:
@@ -381,9 +363,9 @@ def _get_remote_jwt_key(token: str, options: VerifyTokenOptions) -> _Verificatio
 
     Served from the instance's cache when it holds the kid. A kid missing from
     the cache refetches the JWKS once before failing, so a key added since the
-    last fetch is picked up, unless the set was fetched less than 30 seconds
-    ago. A bad signature never refetches: a key rotated under the same kid is
-    picked up when the cache expires. Concurrent misses share one fetch.
+    last fetch is picked up. A bad signature never refetches: a key rotated
+    under the same kid is picked up when the cache expires. Concurrent misses
+    share one fetch.
 
     Args:
         token (str): The token from which to extract the kid.
@@ -393,14 +375,12 @@ def _get_remote_jwt_key(token: str, options: VerifyTokenOptions) -> _Verificatio
     key = _cached_key(scope, kid)
     if key is not None:
         return key
-    if _in_refetch_cooldown(scope):
-        raise TokenVerificationError(TokenVerificationErrorReason.JWK_KID_MISMATCH)
 
     generation = _refresh_generation.get(scope, 0)
     with _sync_refresh_lock(scope):
         if _refresh_generation.get(scope, 0) == generation:
             _cache_jwks(options, _fetch_jwks(options))
-            _refreshed(scope, generation)
+            _refresh_generation[scope] = generation + 1
 
     key = _cached_key(scope, kid)
     if key is not None:
@@ -493,14 +473,12 @@ async def _get_remote_jwt_key_async(token: str, options: VerifyTokenOptions) -> 
     key = _cached_key(scope, kid)
     if key is not None:
         return key
-    if _in_refetch_cooldown(scope):
-        raise TokenVerificationError(TokenVerificationErrorReason.JWK_KID_MISMATCH)
 
     generation = _refresh_generation.get(scope, 0)
     async with _async_refresh_lock(scope):
         if _refresh_generation.get(scope, 0) == generation:
             _cache_jwks(options, await _fetch_jwks_async(options))
-            _refreshed(scope, generation)
+            _refresh_generation[scope] = generation + 1
 
     key = _cached_key(scope, kid)
     if key is not None:

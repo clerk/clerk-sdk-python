@@ -624,16 +624,6 @@ def jwks():
         yield fake
 
 
-@pytest.fixture(autouse=True)
-def clock(monkeypatch):
-    """ A fixed clock for the JWKS refetch cooldown, advanced by tests, and a
-    cooldown state that starts empty for every test. """
-    now = [1000.0]
-    monkeypatch.setattr(verifytoken, '_clock', lambda: now[0])
-    monkeypatch.setattr(verifytoken, '_last_refresh_at', {})
-    return now
-
-
 @pytest.fixture(params=['sync', 'async'])
 def verify(request):
     if request.param == 'sync':
@@ -747,16 +737,14 @@ class TestSessionTokenAlgorithms:
 
 class TestSessionTokenJwksRefetch:
 
-    def test_unknown_kid_refetches_jwks_once_and_verifies(self, verify, jwks, clock):
+    def test_unknown_kid_refetches_jwks_once_and_verifies(self, verify, jwks):
         # GIVEN a cached JWKS that predates the instance's ES256 key
         jwks.serve([_rsa_jwk()], [_rsa_jwk(), _ec_jwk()])
         options = _options()
         verify(_token(_RSA_KEY, 'RS256', _RSA_KID), options)
         assert jwks.calls == 1
 
-        # WHEN an ES256 token arrives after the refetch cooldown, THEN one
-        # refetch picks up the new key
-        clock[0] += verifytoken._JWKS_REFETCH_COOLDOWN_SECONDS
+        # WHEN an ES256 token arrives, THEN one refetch picks up the new key
         assert verify(_token(_EC_KEY, 'ES256', _EC_KID), options)['sub'] == 'user_123'
         assert jwks.calls == 2
 
@@ -764,11 +752,10 @@ class TestSessionTokenJwksRefetch:
         verify(_token(_EC_KEY, 'ES256', _EC_KID), options)
         assert jwks.calls == 2
 
-    def test_unknown_kid_fails_after_one_refetch(self, verify, jwks, clock):
+    def test_unknown_kid_fails_after_one_refetch(self, verify, jwks):
         jwks.serve([_rsa_jwk()])
         options = _options()
         verify(_token(_RSA_KEY, 'RS256', _RSA_KID), options)
-        clock[0] += verifytoken._JWKS_REFETCH_COOLDOWN_SECONDS
 
         with pytest.raises(TokenVerificationError) as exc_info:
             verify(_token(_EC_KEY, 'ES256', 'ins_es256test:ik_unknown'), options)
@@ -777,45 +764,19 @@ class TestSessionTokenJwksRefetch:
         assert _RSA_KID not in str(exc_info.value)
         assert jwks.calls == 2
 
-    def test_refetch_stops_trusting_keys_removed_from_jwks(self, verify, jwks, clock):
+    def test_refetch_stops_trusting_keys_removed_from_jwks(self, verify, jwks):
         # GIVEN the RSA key is cached, then the JWKS replaces it with the EC key
         jwks.serve([_rsa_jwk()], [_ec_jwk()])
         options = _options()
         verify(_token(_RSA_KEY, 'RS256', _RSA_KID), options)
-        clock[0] += verifytoken._JWKS_REFETCH_COOLDOWN_SECONDS
         verify(_token(_EC_KEY, 'ES256', _EC_KID), options)
 
         # THEN the refetch replaced the cached set, so the RSA kid is gone.
-        clock[0] += verifytoken._JWKS_REFETCH_COOLDOWN_SECONDS
         with pytest.raises(TokenVerificationError) as exc_info:
             verify(_token(_RSA_KEY, 'RS256', _RSA_KID), options)
 
         assert exc_info.value.reason == TokenVerificationErrorReason.JWK_KID_MISMATCH
         assert jwks.calls == 3
-
-    def test_unknown_kid_within_cooldown_is_rejected_without_refetch(self, verify, jwks, clock):
-        jwks.serve([_rsa_jwk()], [_rsa_jwk(), _ec_jwk()])
-        options = _options()
-        verify(_token(_RSA_KEY, 'RS256', _RSA_KID), options)
-        clock[0] += verifytoken._JWKS_REFETCH_COOLDOWN_SECONDS - 1
-
-        for kid in ('ins_es256test:ik_forged_1', 'ins_es256test:ik_forged_2', _EC_KID):
-            with pytest.raises(TokenVerificationError) as exc_info:
-                verify(_token(_EC_KEY, 'ES256', kid), options)
-            assert exc_info.value.reason == TokenVerificationErrorReason.JWK_KID_MISMATCH
-
-        assert jwks.calls == 1
-
-    def test_pinned_pem_fallback_respects_cooldown(self, verify, jwks, clock):
-        jwks.serve([_rsa_jwk()], [_rsa_jwk(), _ec_jwk()])
-        options = _options(jwt_key=_pem(_RSA_KEY))
-        verify(_token(_RSA_KEY, 'RS256', _RSA_KID), _options(secret_key=options.secret_key))
-
-        with pytest.raises(TokenVerificationError) as exc_info:
-            verify(_token(_EC_KEY, 'ES256', 'ins_es256test:ik_forged'), options)
-
-        assert exc_info.value.reason == TokenVerificationErrorReason.JWK_KID_MISMATCH
-        assert jwks.calls == 1
 
     def test_signature_failure_does_not_refetch_jwks(self, verify, jwks):
         # The cached key for the kid is stale and the JWKS now has the new one,
