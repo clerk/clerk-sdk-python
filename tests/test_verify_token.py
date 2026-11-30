@@ -830,6 +830,29 @@ class TestSessionTokenPinnedPemFallback:
         assert exc_info.value.reason == TokenVerificationErrorReason.TOKEN_INVALID_SIGNATURE
         assert jwks.calls == 0
 
+    @pytest.mark.parametrize('jwt_key, key, alg', [
+        (''.join(_pem(_RSA_KEY).strip().splitlines()[1:-1]), _RSA_KEY, 'RS256'),
+        (_pem(_RSA_KEY).replace('\n', '\\n'), _RSA_KEY, 'RS256'),
+        (_pem(_EC_KEY).replace('\n', '\\n'), _EC_KEY, 'ES256'),
+        (''.join(_pem(_EC_KEY).splitlines()), _EC_KEY, 'ES256'),
+    ], ids=['rsa_without_header', 'rsa_escaped_newlines', 'ec_escaped_newlines', 'ec_single_line'])
+    def test_pinned_pem_is_parsed_like_clerk_backend(self, verify, jwks, jwt_key, key, alg):
+        payload = verify(_token(key, alg, _RSA_KID), VerifyTokenOptions(jwt_key=jwt_key))
+
+        assert payload['sub'] == 'user_123'
+        assert jwks.calls == 0
+
+    def test_pinned_pkcs1_rsa_pem_is_rejected(self, verify, jwks):
+        pkcs1 = _RSA_KEY.public_key().public_bytes(
+            encoding=serialization.Encoding.PEM,
+            format=serialization.PublicFormat.PKCS1,
+        ).decode('utf-8')
+
+        with pytest.raises(TokenVerificationError) as exc_info:
+            verify(_token(_RSA_KEY, 'RS256', _RSA_KID), VerifyTokenOptions(jwt_key=pkcs1))
+
+        assert exc_info.value.reason == TokenVerificationErrorReason.JWK_FAILED_TO_RESOLVE
+
     def test_pinned_rsa_pem_verifies_rs256_only(self, verify, jwks):
         jwks.serve([_rsa_jwk()])
 

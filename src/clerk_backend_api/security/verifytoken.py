@@ -1,3 +1,4 @@
+import base64
 import hashlib
 import logging
 import re
@@ -45,6 +46,9 @@ class _KeyAlgorithmMismatchError(jwt.InvalidSignatureError):
 
 
 __jwkcache: Cache[Dict[str, _VerificationKey]] = Cache()
+
+_PEM_HEADER = '-----BEGIN PUBLIC KEY-----'
+_PEM_TRAILER = '-----END PUBLIC KEY-----'
 
 # Logged once per process: see _get_pinned_key.
 _pem_fallback_warning = {'logged': False}
@@ -98,11 +102,13 @@ def _verification_key_from_jwk(jwk: Dict[str, Any]) -> _VerificationKey:
 
 
 def _verification_key_from_pem(jwt_key: str) -> _VerificationKey:
-    """ Build a verification key from a PEM (SPKI) public key: RSA verifies
-    RS256 and EC P-256 verifies ES256, as in @clerk/backend. """
-    pem = re.sub(r'(\r\n|\n|\r)', '', jwt_key)
+    """ Build a verification key from the jwt_key PEM, parsed as @clerk/backend
+    parses it: the header and footer are optional, and whitespace and literal
+    `\\n` sequences, as in a PEM stored in an environment variable, are
+    ignored. RSA verifies RS256 and EC P-256 verifies ES256. """
+    body = re.sub(r'\\n|\s', '', jwt_key.replace(_PEM_HEADER, '', 1).replace(_PEM_TRAILER, '', 1))
     try:
-        public_key = serialization.load_pem_public_key(pem.encode('utf-8'))
+        public_key = serialization.load_der_public_key(base64.b64decode(body, validate=True))
     except (ValueError, TypeError, UnsupportedAlgorithm) as e:
         raise jwt.InvalidKeyError('Could not parse the PEM public key.') from e
     return _verification_key(public_key, 'RS256' if isinstance(public_key, RSAPublicKey) else 'ES256')
