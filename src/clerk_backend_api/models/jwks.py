@@ -21,6 +21,7 @@ class KeysTypedDict(TypedDict):
     n: NotRequired[str]
     e: NotRequired[str]
     x: NotRequired[str]
+    y: NotRequired[str]
     crv: NotRequired[str]
 
 
@@ -39,6 +40,8 @@ class Keys(BaseModel):
 
     x: Optional[str] = None
 
+    y: Optional[str] = None
+
     crv: Optional[str] = None
 
     @model_serializer(mode="wrap")
@@ -46,7 +49,7 @@ class Keys(BaseModel):
         return serialize_with_info(self.serialize_model, handler, info)
 
     def serialize_model(self, handler):
-        optional_fields = set(["use", "kty", "kid", "alg", "n", "e", "x", "crv"])
+        optional_fields = set(["use", "kty", "kid", "alg", "n", "e", "x", "y", "crv"])
         exclude_none = current_exclude_none()
         skip_filtered = exclude_none is False or current_filtered_dump()
         serialized = handler(self)
