@@ -1,12 +1,22 @@
+import asyncio
+import base64
+import hashlib
+import hmac
 import json
+import logging
+import time
+import uuid
 from unittest.mock import patch, MagicMock, AsyncMock
 
+import httpx
 import jwt
 import pytest
-from cryptography.hazmat.primitives.asymmetric import rsa
-from jwt.algorithms import RSAAlgorithm
+from cryptography.hazmat.primitives import serialization
+from cryptography.hazmat.primitives.asymmetric import ec, rsa
+from jwt.algorithms import ECAlgorithm, RSAAlgorithm
 from warnings import warn
 
+from clerk_backend_api.security import verifytoken
 from clerk_backend_api.security.verifytoken import (
     verify_token,
     verify_token_async,
@@ -82,7 +92,6 @@ class TestJwtVerification:
             verify_token(session_token, vt_options)
 
         assert exc_info.value.reason == TokenVerificationErrorReason.JWK_FAILED_TO_RESOLVE
-
 
 
     @pytest.mark.skipif(
@@ -260,30 +269,6 @@ class TestVerifyToken:
         )
 
 
-    @patch("clerk_backend_api.security.verifytoken.jwt.decode")
-    @patch("clerk_backend_api.security.verifytoken._get_remote_jwt_key")
-    def test_verify_session_token_success(self, mock_get_remote_jwt_key, mock_jwt_decode, options):
-        token = "some.jwt.token"
-        mock_get_remote_jwt_key.return_value = "pem_public_key"
-        mock_jwt_decode.return_value = {"subject": "user_123"}
-
-        result = verify_token(token, options)
-
-        assert result == {"subject": "user_123"}
-        mock_get_remote_jwt_key.assert_called_once()
-        mock_jwt_decode.assert_called_once()
-
-    @patch("clerk_backend_api.security.verifytoken.jwt.decode", side_effect=jwt.ExpiredSignatureError("expired"))
-    @patch("clerk_backend_api.security.verifytoken._get_remote_jwt_key")
-    def test_verify_session_token_expired(self, mock_get_remote_jwt_key, mock_jwt_decode, options):
-        token = "some.jwt.token"
-        mock_get_remote_jwt_key.return_value = "pem_public_key"
-
-        with pytest.raises(TokenVerificationError) as exc_info:
-            verify_token(token, options)
-
-        assert exc_info.value.reason == TokenVerificationErrorReason.TOKEN_EXPIRED
-
     @patch("httpx.Client.post")
     def test_verify_machine_token_success(self, mock_post, options):
         token = "mt_exampletoken"
@@ -354,45 +339,6 @@ class TestVerifyToken:
 
         assert exc_info.value.reason == TokenVerificationErrorReason.TOKEN_INVALID
 
-    @patch("clerk_backend_api.security.verifytoken.jwt.decode")
-    @patch("clerk_backend_api.security.verifytoken._get_remote_jwt_key")
-    def test_verify_session_token_retries_on_key_rotation(self, mock_get_remote_jwt_key, mock_jwt_decode, options):
-        token = "some.jwt.token"
-        mock_get_remote_jwt_key.side_effect = ["stale_key", "fresh_key"]
-        mock_jwt_decode.side_effect = [jwt.InvalidSignatureError("bad sig"), {"subject": "user_123"}]
-
-        with patch("clerk_backend_api.security.verifytoken.jwt.get_unverified_header", return_value={"kid": "key_123"}):
-            result = verify_token(token, options)
-
-        assert result == {"subject": "user_123"}
-        assert mock_get_remote_jwt_key.call_count == 2
-        assert mock_jwt_decode.call_count == 2
-
-    @patch("clerk_backend_api.security.verifytoken.jwt.decode", side_effect=jwt.InvalidSignatureError("bad sig"))
-    def test_verify_session_token_no_retry_with_jwt_key(self, mock_jwt_decode, options):
-        token = "some.jwt.token"
-        options.jwt_key = "some_pem_key"
-
-        with pytest.raises(TokenVerificationError) as exc_info:
-            verify_token(token, options)
-
-        assert exc_info.value.reason == TokenVerificationErrorReason.TOKEN_INVALID_SIGNATURE
-        mock_jwt_decode.assert_called_once()
-
-    @patch("clerk_backend_api.security.verifytoken.jwt.decode", side_effect=jwt.InvalidSignatureError("bad sig"))
-    @patch("clerk_backend_api.security.verifytoken._get_remote_jwt_key")
-    def test_verify_session_token_retry_still_fails(self, mock_get_remote_jwt_key, mock_jwt_decode, options):
-        token = "some.jwt.token"
-        mock_get_remote_jwt_key.side_effect = ["stale_key", "still_wrong_key"]
-
-        with patch("clerk_backend_api.security.verifytoken.jwt.get_unverified_header", return_value={"kid": "key_123"}):
-            with pytest.raises(TokenVerificationError) as exc_info:
-                verify_token(token, options)
-
-        assert exc_info.value.reason == TokenVerificationErrorReason.TOKEN_INVALID_SIGNATURE
-        assert mock_get_remote_jwt_key.call_count == 2
-        assert mock_jwt_decode.call_count == 2
-
 
 class TestVerifyTokenAsync:
     @pytest.fixture
@@ -419,32 +365,6 @@ class TestVerifyTokenAsync:
             clock_skew_in_ms=0,
             authorized_parties=None
         )
-
-    @pytest.mark.asyncio
-    @patch("clerk_backend_api.security.verifytoken.jwt.decode")
-    @patch("clerk_backend_api.security.verifytoken._get_remote_jwt_key_async", new_callable=AsyncMock)
-    async def test_verify_session_token_success(self, mock_get_remote_jwt_key, mock_jwt_decode, options):
-        token = "some.jwt.token"
-        mock_get_remote_jwt_key.return_value = "pem_public_key"
-        mock_jwt_decode.return_value = {"subject": "user_123"}
-
-        result = await verify_token_async(token, options)
-
-        assert result == {"subject": "user_123"}
-        mock_get_remote_jwt_key.assert_called_once()
-        mock_jwt_decode.assert_called_once()
-
-    @pytest.mark.asyncio
-    @patch("clerk_backend_api.security.verifytoken.jwt.decode", side_effect=jwt.ExpiredSignatureError("expired"))
-    @patch("clerk_backend_api.security.verifytoken._get_remote_jwt_key_async", new_callable=AsyncMock)
-    async def test_verify_session_token_expired(self, mock_get_remote_jwt_key, mock_jwt_decode, options):
-        token = "some.jwt.token"
-        mock_get_remote_jwt_key.return_value = "pem_public_key"
-
-        with pytest.raises(TokenVerificationError) as exc_info:
-            await verify_token_async(token, options)
-
-        assert exc_info.value.reason == TokenVerificationErrorReason.TOKEN_EXPIRED
 
     @pytest.mark.asyncio
     async def test_verify_machine_token_success(self, options):
@@ -540,48 +460,6 @@ class TestVerifyTokenAsync:
 
         assert exc_info.value.reason == TokenVerificationErrorReason.TOKEN_INVALID
 
-    @pytest.mark.asyncio
-    @patch("clerk_backend_api.security.verifytoken.jwt.decode")
-    @patch("clerk_backend_api.security.verifytoken._get_remote_jwt_key_async", new_callable=AsyncMock)
-    async def test_verify_session_token_retries_on_key_rotation(self, mock_get_remote_jwt_key, mock_jwt_decode, options):
-        token = "some.jwt.token"
-        mock_get_remote_jwt_key.side_effect = ["stale_key", "fresh_key"]
-        mock_jwt_decode.side_effect = [jwt.InvalidSignatureError("bad sig"), {"subject": "user_123"}]
-
-        with patch("clerk_backend_api.security.verifytoken.jwt.get_unverified_header", return_value={"kid": "key_123"}):
-            result = await verify_token_async(token, options)
-
-        assert result == {"subject": "user_123"}
-        assert mock_get_remote_jwt_key.call_count == 2
-        assert mock_jwt_decode.call_count == 2
-
-    @pytest.mark.asyncio
-    @patch("clerk_backend_api.security.verifytoken.jwt.decode", side_effect=jwt.InvalidSignatureError("bad sig"))
-    async def test_verify_session_token_no_retry_with_jwt_key(self, mock_jwt_decode, options):
-        token = "some.jwt.token"
-        options.jwt_key = "some_pem_key"
-
-        with pytest.raises(TokenVerificationError) as exc_info:
-            await verify_token_async(token, options)
-
-        assert exc_info.value.reason == TokenVerificationErrorReason.TOKEN_INVALID_SIGNATURE
-        mock_jwt_decode.assert_called_once()
-
-    @pytest.mark.asyncio
-    @patch("clerk_backend_api.security.verifytoken.jwt.decode", side_effect=jwt.InvalidSignatureError("bad sig"))
-    @patch("clerk_backend_api.security.verifytoken._get_remote_jwt_key_async", new_callable=AsyncMock)
-    async def test_verify_session_token_retry_still_fails(self, mock_get_remote_jwt_key, mock_jwt_decode, options):
-        token = "some.jwt.token"
-        mock_get_remote_jwt_key.side_effect = ["stale_key", "still_wrong_key"]
-
-        with patch("clerk_backend_api.security.verifytoken.jwt.get_unverified_header", return_value={"kid": "key_123"}):
-            with pytest.raises(TokenVerificationError) as exc_info:
-                await verify_token_async(token, options)
-
-        assert exc_info.value.reason == TokenVerificationErrorReason.TOKEN_INVALID_SIGNATURE
-        assert mock_get_remote_jwt_key.call_count == 2
-        assert mock_jwt_decode.call_count == 2
-
 
 class TestJwksCacheInstanceScoping:
     """Regression tests for AISEC-82.
@@ -653,3 +531,325 @@ class TestJwksCacheInstanceScoping:
 
             assert await _get_remote_jwt_key_async(token_b, opts_b) == pem_b
             assert fetched == ['sk_test_b', 'sk_test_a']
+
+
+# Generating keys is slow, so the tests below share them. The JWKS cache is
+# module-level and scoped per secret key, so each test gets its own secret key
+# from _options() and starts with an empty cache.
+_RSA_KEY = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+_OTHER_RSA_KEY = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+_EC_KEY = ec.generate_private_key(ec.SECP256R1())
+_P384_KEY = ec.generate_private_key(ec.SECP384R1())
+
+_RSA_KID = 'ins_es256test'
+# ES256 keys use a composite kid: ins_<instance id>:<key id>.
+_EC_KID = 'ins_es256test:ik_es256test'
+
+
+def _jwk(private_key, kid, alg=None):
+    public_key = private_key.public_key()
+    if isinstance(public_key, rsa.RSAPublicKey):
+        jwk = json.loads(RSAAlgorithm.to_jwk(public_key))
+    else:
+        jwk = json.loads(ECAlgorithm.to_jwk(public_key))
+    jwk.update({'kid': kid, 'use': 'sig'})
+    if alg is not None:
+        jwk['alg'] = alg
+    return jwk
+
+
+def _rsa_jwk():
+    return _jwk(_RSA_KEY, _RSA_KID, 'RS256')
+
+
+def _ec_jwk():
+    return _jwk(_EC_KEY, _EC_KID, 'ES256')
+
+
+def _pem(private_key):
+    return private_key.public_key().public_bytes(
+        encoding=serialization.Encoding.PEM,
+        format=serialization.PublicFormat.SubjectPublicKeyInfo,
+    ).decode('utf-8')
+
+
+def _token(private_key, alg, kid, **claims):
+    payload = {'sub': 'user_123', 'exp': int(time.time()) + 60, **claims}
+    return jwt.encode(payload, private_key, algorithm=alg, headers={'kid': kid})
+
+
+def _handmade_token(alg, kid, hmac_secret=None):
+    """ An unsigned (alg none) or HS256 token. Built by hand because PyJWT
+    refuses to use a PEM as an HMAC secret, which is the algorithm-confusion
+    attack these tokens attempt. """
+    def segment(data):
+        return base64.urlsafe_b64encode(json.dumps(data).encode('utf-8')).rstrip(b'=')
+
+    signing_input = segment({'alg': alg, 'typ': 'JWT', 'kid': kid}) + b'.' + segment({'sub': 'user_123'})
+    signature = b''
+    if hmac_secret is not None:
+        signature = base64.urlsafe_b64encode(hmac.new(hmac_secret, signing_input, hashlib.sha256).digest()).rstrip(b'=')
+    return (signing_input + b'.' + signature).decode('utf-8')
+
+
+def _options(**overrides):
+    return VerifyTokenOptions(**{'secret_key': f'sk_test_{uuid.uuid4().hex}', **overrides})
+
+
+class _FakeJwks:
+    """ Stands in for Clerk's JWKS endpoint. Each fetch returns the next served
+    key set; the last one repeats. """
+
+    def __init__(self):
+        self.key_sets = [[]]
+        self.calls = 0
+
+    def serve(self, *key_sets):
+        self.key_sets = list(key_sets)
+
+    def fetch(self, _options):
+        self.calls += 1
+        return {'keys': self.key_sets[min(self.calls, len(self.key_sets)) - 1]}
+
+    async def fetch_async(self, options):
+        return self.fetch(options)
+
+
+@pytest.fixture
+def jwks():
+    fake = _FakeJwks()
+    with patch('clerk_backend_api.security.verifytoken._fetch_jwks', side_effect=fake.fetch), \
+            patch('clerk_backend_api.security.verifytoken._fetch_jwks_async', side_effect=fake.fetch_async):
+        yield fake
+
+
+@pytest.fixture(params=['sync', 'async'])
+def verify(request):
+    if request.param == 'sync':
+        return verify_token
+    return lambda token, options: asyncio.run(verify_token_async(token, options))
+
+
+class TestSessionTokenAlgorithms:
+    """ Session tokens may be signed with RS256 (instance RSA key, kid
+    `ins_<id>`) or ES256 (instance P-256 key, kid `ins_<id>:<key id>`). The
+    key decides which algorithm verifies: the token header only picks one of
+    the algorithms the key allows. """
+
+    @pytest.mark.parametrize('signing_key, alg, kid', [
+        (_EC_KEY, 'ES256', _EC_KID),
+        (_RSA_KEY, 'RS256', _RSA_KID),
+    ], ids=['es256', 'rs256'])
+    def test_token_verifies_against_jwks_key(self, verify, jwks, signing_key, alg, kid):
+        jwks.serve([_rsa_jwk(), _ec_jwk()])
+
+        payload = verify(_token(signing_key, alg, kid), _options())
+
+        assert payload['sub'] == 'user_123'
+        assert jwks.calls == 1
+
+    @pytest.mark.parametrize('key, alg', [
+        (_EC_KEY, 'ES256'),
+        (_RSA_KEY, 'RS256'),
+    ], ids=['es256', 'rs256'])
+    def test_token_verifies_against_pinned_pem_without_network(self, verify, jwks, key, alg):
+        options = _options(jwt_key=_pem(key))
+
+        payload = verify(_token(key, alg, _EC_KID), options)
+
+        assert payload['sub'] == 'user_123'
+        assert jwks.calls == 0
+
+    def test_one_jwks_fetch_serves_rsa_and_ec_kids(self, verify, jwks):
+        jwks.serve([_rsa_jwk(), _ec_jwk()])
+        options = _options()
+
+        verify(_token(_RSA_KEY, 'RS256', _RSA_KID), options)
+        verify(_token(_EC_KEY, 'ES256', _EC_KID), options)
+
+        assert jwks.calls == 1
+
+    @pytest.mark.parametrize('signing_key, alg, jwk', [
+        (_EC_KEY, 'ES256', _jwk(_RSA_KEY, _RSA_KID, 'RS256')),
+        (_EC_KEY, 'ES256', _jwk(_RSA_KEY, _RSA_KID)),
+        (_RSA_KEY, 'RS256', _jwk(_EC_KEY, _RSA_KID, 'ES256')),
+        (_RSA_KEY, 'RS256', _jwk(_EC_KEY, _RSA_KID)),
+        (_RSA_KEY, 'RS384', _jwk(_RSA_KEY, _RSA_KID, 'RS256')),
+    ], ids=[
+        'es256_header_rsa_jwk',
+        'es256_header_rsa_jwk_without_alg',
+        'rs256_header_ec_jwk',
+        'rs256_header_ec_jwk_without_alg',
+        'rs384_header_rs256_jwk',
+    ])
+    def test_token_alg_the_jwks_key_does_not_allow_is_rejected(self, verify, jwks, signing_key, alg, jwk):
+        jwks.serve([jwk])
+
+        with pytest.raises(TokenVerificationError) as exc_info:
+            verify(_token(signing_key, alg, _RSA_KID), _options())
+
+        assert exc_info.value.reason == TokenVerificationErrorReason.TOKEN_INVALID_SIGNATURE
+
+    @pytest.mark.parametrize('signing_key, alg, pem_key', [
+        (_EC_KEY, 'ES256', _RSA_KEY),
+        (_RSA_KEY, 'RS256', _EC_KEY),
+    ], ids=['es256_token_rsa_pem', 'rs256_token_ec_pem'])
+    def test_token_alg_the_pinned_pem_does_not_allow_is_rejected(self, verify, jwks, signing_key, alg, pem_key):
+        # No secret key, so there is no JWKS to fall back to.
+        options = VerifyTokenOptions(jwt_key=_pem(pem_key))
+
+        with pytest.raises(TokenVerificationError) as exc_info:
+            verify(_token(signing_key, alg, _RSA_KID), options)
+
+        assert exc_info.value.reason == TokenVerificationErrorReason.TOKEN_INVALID_SIGNATURE
+        assert jwks.calls == 0
+
+    @pytest.mark.parametrize('token', [
+        _handmade_token('none', _RSA_KID),
+        _handmade_token('HS256', _RSA_KID, hmac_secret=_pem(_RSA_KEY).encode('utf-8')),
+        _token(_P384_KEY, 'ES384', _RSA_KID),
+    ], ids=['none', 'hs256_keyed_with_public_pem', 'es384'])
+    @pytest.mark.parametrize('pinned', [False, True], ids=['jwks', 'pem'])
+    def test_unsupported_alg_is_rejected(self, verify, jwks, token, pinned):
+        jwks.serve([_rsa_jwk()])
+        options = _options(jwt_key=_pem(_RSA_KEY)) if pinned else _options()
+
+        with pytest.raises(TokenVerificationError) as exc_info:
+            verify(token, options)
+
+        assert exc_info.value.reason == TokenVerificationErrorReason.TOKEN_INVALID
+
+    def test_unusable_jwks_keys_do_not_break_the_others(self, verify, jwks):
+        jwks.serve([
+            {'kty': 'OKP', 'crv': 'Ed25519', 'kid': 'ins_es256test:ik_okp', 'x': 'AAAA'},
+            _jwk(_P384_KEY, 'ins_es256test:ik_p384', 'ES384'),
+            {'kty': 'RSA', 'kid': 'ins_es256test:ik_malformed'},
+            {'kty': 'EC', 'crv': 'P-256', 'x': 'no-kid'},
+            _ec_jwk(),
+        ])
+
+        payload = verify(_token(_EC_KEY, 'ES256', _EC_KID), _options())
+
+        assert payload['sub'] == 'user_123'
+
+
+class TestSessionTokenJwksRefetch:
+
+    def test_unknown_kid_refetches_jwks_once_and_verifies(self, verify, jwks):
+        # GIVEN a cached JWKS that predates the instance's ES256 key
+        jwks.serve([_rsa_jwk()], [_rsa_jwk(), _ec_jwk()])
+        options = _options()
+        verify(_token(_RSA_KEY, 'RS256', _RSA_KID), options)
+        assert jwks.calls == 1
+
+        # WHEN an ES256 token arrives, THEN one refetch picks up the new key
+        assert verify(_token(_EC_KEY, 'ES256', _EC_KID), options)['sub'] == 'user_123'
+        assert jwks.calls == 2
+
+        # and later tokens with that kid are served from the cache.
+        verify(_token(_EC_KEY, 'ES256', _EC_KID), options)
+        assert jwks.calls == 2
+
+    def test_unknown_kid_fails_after_one_refetch(self, verify, jwks):
+        jwks.serve([_rsa_jwk()])
+        options = _options()
+        verify(_token(_RSA_KEY, 'RS256', _RSA_KID), options)
+
+        with pytest.raises(TokenVerificationError) as exc_info:
+            verify(_token(_EC_KEY, 'ES256', 'ins_es256test:ik_unknown'), options)
+
+        assert exc_info.value.reason == TokenVerificationErrorReason.JWK_KID_MISMATCH
+        assert _RSA_KID not in str(exc_info.value)
+        assert jwks.calls == 2
+
+    def test_refetch_stops_trusting_keys_removed_from_jwks(self, verify, jwks):
+        # GIVEN the RSA key is cached, then the JWKS replaces it with the EC key
+        jwks.serve([_rsa_jwk()], [_ec_jwk()])
+        options = _options()
+        verify(_token(_RSA_KEY, 'RS256', _RSA_KID), options)
+        verify(_token(_EC_KEY, 'ES256', _EC_KID), options)
+
+        # THEN the refetch replaced the cached set, so the RSA kid is gone.
+        with pytest.raises(TokenVerificationError) as exc_info:
+            verify(_token(_RSA_KEY, 'RS256', _RSA_KID), options)
+
+        assert exc_info.value.reason == TokenVerificationErrorReason.JWK_KID_MISMATCH
+        assert jwks.calls == 3
+
+    def test_signature_failure_refetches_jwks_and_retries_once(self, verify, jwks):
+        # The cached key for the kid is stale; the refetched JWKS has the new one.
+        jwks.serve([_jwk(_OTHER_RSA_KEY, _RSA_KID, 'RS256')], [_rsa_jwk()])
+
+        payload = verify(_token(_RSA_KEY, 'RS256', _RSA_KID), _options())
+
+        assert payload['sub'] == 'user_123'
+        assert jwks.calls == 2
+
+    def test_signature_failure_after_refetch_is_rejected(self, verify, jwks):
+        jwks.serve([_jwk(_OTHER_RSA_KEY, _RSA_KID, 'RS256')])
+
+        with pytest.raises(TokenVerificationError) as exc_info:
+            verify(_token(_RSA_KEY, 'RS256', _RSA_KID), _options())
+
+        assert exc_info.value.reason == TokenVerificationErrorReason.TOKEN_INVALID_SIGNATURE
+        assert jwks.calls == 2
+
+    def test_expired_token_is_rejected(self, verify, jwks):
+        jwks.serve([_ec_jwk()])
+
+        with pytest.raises(TokenVerificationError) as exc_info:
+            verify(_token(_EC_KEY, 'ES256', _EC_KID, exp=int(time.time()) - 60), _options())
+
+        assert exc_info.value.reason == TokenVerificationErrorReason.TOKEN_EXPIRED
+
+
+class TestSessionTokenPinnedPemFallback:
+
+    def test_pinned_pem_signature_failure_does_not_fall_back(self, verify, jwks):
+        # A PEM that can verify RS256 but holds the wrong key is a hard failure,
+        # even with a secret key configured.
+        jwks.serve([_rsa_jwk()])
+        options = _options(jwt_key=_pem(_OTHER_RSA_KEY))
+
+        with pytest.raises(TokenVerificationError) as exc_info:
+            verify(_token(_RSA_KEY, 'RS256', _RSA_KID), options)
+
+        assert exc_info.value.reason == TokenVerificationErrorReason.TOKEN_INVALID_SIGNATURE
+        assert jwks.calls == 0
+
+    def test_rsa_pem_falls_back_to_jwks_for_es256_token_with_one_warning(self, verify, jwks, caplog, monkeypatch):
+        # GIVEN an app pinned to the instance's RSA PEM, after the instance
+        # started signing with ES256
+        monkeypatch.setitem(verifytoken._pem_fallback_warning, 'logged', False)
+        jwks.serve([_rsa_jwk(), _ec_jwk()])
+        options = _options(jwt_key=_pem(_RSA_KEY))
+
+        with caplog.at_level(logging.WARNING, logger=verifytoken.__name__):
+            for _ in range(2):
+                assert verify(_token(_EC_KEY, 'ES256', _EC_KID), options)['sub'] == 'user_123'
+
+        assert jwks.calls == 1
+        assert len([r for r in caplog.records if 'jwt_key cannot verify ES256' in r.getMessage()]) == 1
+
+
+class TestJwksFetchPreservesEcKeys:
+    """ The JWKS is read from the raw response body, not the generated
+    Speakeasy Jwks model, whose key schema has no `y` coordinate. """
+
+    def test_ec_key_from_real_fetch_path_verifies(self):
+        response = httpx.Response(200, json={'keys': [_ec_jwk()]})
+
+        with patch('httpx.Client.get', return_value=response) as get:
+            payload = verify_token(_token(_EC_KEY, 'ES256', _EC_KID), _options())
+
+        assert payload['sub'] == 'user_123'
+        get.assert_called_once()
+
+    def test_ec_key_from_real_fetch_path_verifies_async(self):
+        response = httpx.Response(200, json={'keys': [_ec_jwk()]})
+
+        with patch('httpx.AsyncClient.get', new_callable=AsyncMock, return_value=response) as get:
+            payload = asyncio.run(verify_token_async(_token(_EC_KEY, 'ES256', _EC_KID), _options()))
+
+        assert payload['sub'] == 'user_123'
+        get.assert_called_once()

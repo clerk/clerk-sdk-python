@@ -99,6 +99,17 @@ def test_valid_v1_token(mock_verify_token, session_token, default_options_with_s
     assert_verify_called_with(mock_verify_token, session_token, default_options_with_secret_key)
 
 @patch("clerk_backend_api.security.authenticaterequest.verify_token", autospec=True)
+def test_jwt_key_with_secret_key_passes_both_to_verify_token(mock_verify_token, session_token):
+    # verify_token needs the secret key to fall back to the JWKS when jwt_key
+    # cannot verify the token's algorithm (an RSA jwt_key and an ES256 token).
+    mock_verify_token.return_value = {"sub": "user_123"}
+    opts = AuthenticateRequestOptions(secret_key="test-secret", jwt_key="test-jwt-key")
+
+    authenticate_request(MockRequest(headers=make_headers(auth_token=session_token)), opts)
+
+    assert_verify_called_with(mock_verify_token, session_token, opts)
+
+@patch("clerk_backend_api.security.authenticaterequest.verify_token", autospec=True)
 def test_valid_v1_token_with_jwt_key(mock_verify_token, session_token, default_options_with_jwt_key):
     mock_verify_token.return_value = {
         "sub": "user_123",

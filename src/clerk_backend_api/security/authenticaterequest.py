@@ -96,7 +96,9 @@ def _build_verify_token_options(options: AuthenticateRequestOptions, session_tok
         return VerifyTokenOptions(
             audience=options.audience,
             authorized_parties=options.authorized_parties,
-            secret_key=None,
+            # Consulted only when jwt_key cannot verify the token's algorithm
+            # (an RSA jwt_key and an ES256 token): see _get_pinned_key.
+            secret_key=options.secret_key,
             clock_skew_in_ms=options.clock_skew_in_ms,
             jwt_key=options.jwt_key,
         )
