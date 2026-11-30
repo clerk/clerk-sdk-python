@@ -129,8 +129,10 @@ def _process_payload(payload: Dict[str, Any]) -> None:
 
 
 def authenticate_request(request: Requestish, options: AuthenticateRequestOptions) -> RequestState:
-    """ Authenticates the session token. Networkless if the options.jwt_key is provided.
-       Otherwise, performs a network call to retrieve the JWKS from Clerk's Backend API."""
+    """ Authenticates the session token. Networkless if the options.jwt_key is provided
+       and can verify the token's algorithm. Otherwise, performs a network call to retrieve the
+       JWKS from Clerk's Backend API: always without a jwt_key, and with one when it cannot verify
+       the token's algorithm (an RSA jwt_key and an ES256 token) and a secret key is set."""
 
     session_token = _get_session_token(request)
 

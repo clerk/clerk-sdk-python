@@ -38,6 +38,12 @@ class _VerificationKey(NamedTuple):
     algorithms: Tuple[str, ...]
 
 
+class _KeyAlgorithmMismatchError(jwt.InvalidSignatureError):
+    """ The key cannot verify the token's algorithm (for example an RSA key and
+    an ES256 token). Reported as an invalid signature, but refetching the JWKS
+    cannot fix it, so it does not trigger the key-rotation retry. """
+
+
 __jwkcache: Cache[Dict[str, _VerificationKey]] = Cache()
 
 # Logged once per process: see _get_pinned_key.
@@ -45,7 +51,8 @@ _pem_fallback_warning = {'logged': False}
 
 
 def _jwks_cache_key(options: VerifyTokenOptions) -> str:
-    """ Scope cached JWKS to the Clerk instance whose credentials fetched it.
+    """ Scope cached JWKS to the Clerk instance whose credentials fetched it,
+    and to the API URL and version they were fetched from.
 
     A Clerk kid names the instance (`ins_<id>` or `ins_<id>:<key id>`), so
     a cache shared across instances serves one instance's signing key to
@@ -53,7 +60,7 @@ def _jwks_cache_key(options: VerifyTokenOptions) -> str:
     minted by instance B authenticate against instance A (AISEC-82).
     """
     return hashlib.sha256(
-        f'{options.api_url}\0{options.secret_key}'.encode('utf-8')
+        f'{options.api_url}\0{options.api_version}\0{options.secret_key}'.encode('utf-8')
     ).hexdigest()
 
 
@@ -149,7 +156,7 @@ def _decode_token(token: str, key: _VerificationKey, options: VerifyTokenOptions
     if alg not in _SUPPORTED_ALGORITHMS:
         raise jwt.InvalidAlgorithmError('The specified alg value is not allowed')
     if alg not in key.algorithms:
-        raise jwt.InvalidSignatureError('The signing key cannot verify the token algorithm')
+        raise _KeyAlgorithmMismatchError('The signing key cannot verify the token algorithm')
 
     payload = jwt.decode(
         token,
@@ -216,8 +223,10 @@ def _token_verification_error(e: jwt.PyJWTError) -> TokenVerificationError:
 
 
 def _verify_session_token(token: str, options: VerifyTokenOptions) -> Dict[str, Any]:
-    """ Verifies a Clerk-generated token signature. Networkless if the options.jwt_key is provided.
-        Otherwise, performs a network call to retrieve the JWKS from Clerk's Backend API.
+    """ Verifies a Clerk-generated token signature. Networkless if the options.jwt_key is provided
+        and can verify the token's algorithm. Otherwise, performs a network call to retrieve the
+        JWKS from Clerk's Backend API: always without a jwt_key, and with one when it cannot verify
+        the token's algorithm (an RSA jwt_key and an ES256 token) and a secret key is set.
 
         Args:
             token (str): The token to verify.
@@ -234,6 +243,8 @@ def _verify_session_token(token: str, options: VerifyTokenOptions) -> Dict[str, 
         key = _get_remote_jwt_key(token, options)
         try:
             return _decode_token(token, key, options)
+        except _KeyAlgorithmMismatchError:
+            raise
         except jwt.InvalidSignatureError:
             # Key rotation: refetch the JWKS, bypassing the cache, and retry once
             key = _get_remote_jwt_key(token, options, force_refresh=True)
@@ -355,6 +366,8 @@ async def _verify_session_token_async(token: str, options: VerifyTokenOptions) -
         key = await _get_remote_jwt_key_async(token, options)
         try:
             return _decode_token(token, key, options)
+        except _KeyAlgorithmMismatchError:
+            raise
         except jwt.InvalidSignatureError:
             # Key rotation: refetch the JWKS, bypassing the cache, and retry once
             key = await _get_remote_jwt_key_async(token, options, force_refresh=True)

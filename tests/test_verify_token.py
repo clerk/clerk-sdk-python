@@ -682,13 +682,16 @@ class TestSessionTokenAlgorithms:
         'rs256_header_ec_jwk_without_alg',
         'rs384_header_rs256_jwk',
     ])
-    def test_token_alg_the_jwks_key_does_not_allow_is_rejected(self, verify, jwks, signing_key, alg, jwk):
+    def test_token_alg_the_jwks_key_does_not_allow_is_rejected_without_refetch(self, verify, jwks, signing_key, alg, jwk):
         jwks.serve([jwk])
 
         with pytest.raises(TokenVerificationError) as exc_info:
             verify(_token(signing_key, alg, _RSA_KID), _options())
 
         assert exc_info.value.reason == TokenVerificationErrorReason.TOKEN_INVALID_SIGNATURE
+        # Refetching cannot make the key verify another algorithm, so the
+        # key-rotation retry is skipped.
+        assert jwks.calls == 1
 
     @pytest.mark.parametrize('signing_key, alg, pem_key', [
         (_EC_KEY, 'ES256', _RSA_KEY),
@@ -794,6 +797,16 @@ class TestSessionTokenJwksRefetch:
         assert exc_info.value.reason == TokenVerificationErrorReason.TOKEN_INVALID_SIGNATURE
         assert jwks.calls == 2
 
+    def test_cache_is_scoped_per_api_version(self, verify, jwks):
+        jwks.serve([_ec_jwk()])
+        secret_key = f'sk_test_{uuid.uuid4().hex}'
+        token = _token(_EC_KEY, 'ES256', _EC_KID)
+
+        verify(token, VerifyTokenOptions(secret_key=secret_key, api_version='v1'))
+        verify(token, VerifyTokenOptions(secret_key=secret_key, api_version='v2'))
+
+        assert jwks.calls == 2
+
     def test_expired_token_is_rejected(self, verify, jwks):
         jwks.serve([_ec_jwk()])
 
@@ -816,6 +829,18 @@ class TestSessionTokenPinnedPemFallback:
 
         assert exc_info.value.reason == TokenVerificationErrorReason.TOKEN_INVALID_SIGNATURE
         assert jwks.calls == 0
+
+    def test_ec_pem_falls_back_to_jwks_for_rs256_token(self, verify, jwks, monkeypatch):
+        # GIVEN an app that swapped in the instance's new P-256 PEM while
+        # RS256 tokens minted before activation are still live
+        monkeypatch.setitem(verifytoken._pem_fallback_warning, 'logged', False)
+        jwks.serve([_rsa_jwk(), _ec_jwk()])
+        options = _options(jwt_key=_pem(_EC_KEY))
+
+        payload = verify(_token(_RSA_KEY, 'RS256', _RSA_KID), options)
+
+        assert payload['sub'] == 'user_123'
+        assert jwks.calls == 1
 
     def test_rsa_pem_falls_back_to_jwks_for_es256_token_with_one_warning(self, verify, jwks, caplog, monkeypatch):
         # GIVEN an app pinned to the instance's RSA PEM, after the instance
