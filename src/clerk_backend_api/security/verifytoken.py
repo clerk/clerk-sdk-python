@@ -1,7 +1,9 @@
+import asyncio
 import base64
 import hashlib
 import logging
 import re
+import threading
 from datetime import timedelta
 from typing import Any, Dict, NamedTuple, Optional, Tuple, Union
 
@@ -48,6 +50,25 @@ __jwkcache: Cache[Dict[str, _VerificationKey]] = Cache()
 
 _PEM_HEADER = '-----BEGIN PUBLIC KEY-----'
 _PEM_TRAILER = '-----END PUBLIC KEY-----'
+
+# Concurrent cache misses for one instance share a single JWKS fetch: a caller
+# that waited while another refreshed the set reads it instead of fetching
+# again, so an older, slower response can never overwrite a newer set.
+_refresh_generation: Dict[str, int] = {}
+_sync_refresh_locks: Dict[str, threading.Lock] = {}
+_async_refresh_locks: Dict[Tuple[str, int], asyncio.Lock] = {}
+_refresh_locks_guard = threading.Lock()
+
+
+def _sync_refresh_lock(scope: str) -> threading.Lock:
+    with _refresh_locks_guard:
+        return _sync_refresh_locks.setdefault(scope, threading.Lock())
+
+
+def _async_refresh_lock(scope: str) -> asyncio.Lock:
+    key = (scope, id(asyncio.get_running_loop()))
+    with _refresh_locks_guard:
+        return _async_refresh_locks.setdefault(key, asyncio.Lock())
 
 # Logged once per process: see _get_pinned_key.
 _pem_fallback_warning = {'logged': False}
@@ -325,6 +346,18 @@ def _cache_jwks(options: VerifyTokenOptions, jwks: Any) -> Dict[str, _Verificati
     return verification_keys
 
 
+def _token_kid(token: str) -> str:
+    kid = _token_header(token).get('kid')
+    if not isinstance(kid, str):
+        raise TokenVerificationError(TokenVerificationErrorReason.JWK_KID_MISMATCH)
+    return kid
+
+
+def _cached_key(scope: str, kid: str) -> Optional[_VerificationKey]:
+    cached = __jwkcache.get(scope)
+    return cached.get(kid) if cached is not None else None
+
+
 def _get_remote_jwt_key(token: str, options: VerifyTokenOptions) -> _VerificationKey:
     """ Retrieve the JWKS key matching the token's kid from Clerk's Backend API.
 
@@ -332,22 +365,26 @@ def _get_remote_jwt_key(token: str, options: VerifyTokenOptions) -> _Verificatio
     the cache refetches the JWKS once before failing, so a key added since the
     last fetch is picked up. A bad signature never refetches, as in
     @clerk/backend: a key rotated under the same kid is picked up when the
-    cache expires.
+    cache expires. Concurrent misses share one fetch.
 
     Args:
         token (str): The token from which to extract the kid.
     """
-    kid = _token_header(token).get('kid')
-    if not isinstance(kid, str):
-        raise TokenVerificationError(TokenVerificationErrorReason.JWK_KID_MISMATCH)
+    kid = _token_kid(token)
+    scope = _jwks_cache_key(options)
+    key = _cached_key(scope, kid)
+    if key is not None:
+        return key
 
-    cached = __jwkcache.get(_jwks_cache_key(options))
-    if cached is not None and kid in cached:
-        return cached[kid]
+    generation = _refresh_generation.get(scope, 0)
+    with _sync_refresh_lock(scope):
+        if _refresh_generation.get(scope, 0) == generation:
+            _cache_jwks(options, _fetch_jwks(options))
+            _refresh_generation[scope] = generation + 1
 
-    keys = _cache_jwks(options, _fetch_jwks(options))
-    if kid in keys:
-        return keys[kid]
+    key = _cached_key(scope, kid)
+    if key is not None:
+        return key
 
     raise TokenVerificationError(TokenVerificationErrorReason.JWK_KID_MISMATCH)
 
@@ -431,16 +468,20 @@ async def _fetch_jwks_async(options: VerifyTokenOptions) -> Dict[str, Any]:
 
 async def _get_remote_jwt_key_async(token: str, options: VerifyTokenOptions) -> _VerificationKey:
     """ Async variant of _get_remote_jwt_key. """
-    kid = _token_header(token).get('kid')
-    if not isinstance(kid, str):
-        raise TokenVerificationError(TokenVerificationErrorReason.JWK_KID_MISMATCH)
+    kid = _token_kid(token)
+    scope = _jwks_cache_key(options)
+    key = _cached_key(scope, kid)
+    if key is not None:
+        return key
 
-    cached = __jwkcache.get(_jwks_cache_key(options))
-    if cached is not None and kid in cached:
-        return cached[kid]
+    generation = _refresh_generation.get(scope, 0)
+    async with _async_refresh_lock(scope):
+        if _refresh_generation.get(scope, 0) == generation:
+            _cache_jwks(options, await _fetch_jwks_async(options))
+            _refresh_generation[scope] = generation + 1
 
-    keys = _cache_jwks(options, await _fetch_jwks_async(options))
-    if kid in keys:
-        return keys[kid]
+    key = _cached_key(scope, kid)
+    if key is not None:
+        return key
 
     raise TokenVerificationError(TokenVerificationErrorReason.JWK_KID_MISMATCH)

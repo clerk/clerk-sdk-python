@@ -6,6 +6,7 @@ import json
 import logging
 import time
 import uuid
+from concurrent.futures import ThreadPoolExecutor
 from unittest.mock import patch, MagicMock, AsyncMock
 
 import httpx
@@ -929,3 +930,44 @@ class TestJwksFetchPreservesEcKeys:
 
         assert payload['sub'] == 'user_123'
         get.assert_called_once()
+
+
+class TestSessionTokenSharedJwksFetch:
+    """ Concurrent cache misses for one instance share one JWKS fetch. """
+
+    def test_concurrent_threads_share_one_fetch(self):
+        calls = []
+
+        def slow_fetch(_options):
+            calls.append(1)
+            time.sleep(0.2)
+            return {'keys': [_ec_jwk()]}
+
+        options = _options()
+        token = _token(_EC_KEY, 'ES256', _EC_KID)
+        with patch('clerk_backend_api.security.verifytoken._fetch_jwks', side_effect=slow_fetch):
+            with ThreadPoolExecutor(8) as pool:
+                subjects = list(pool.map(lambda _: verify_token(token, options)['sub'], range(8)))
+
+        assert subjects == ['user_123'] * 8
+        assert len(calls) == 1
+
+    def test_concurrent_tasks_share_one_fetch(self):
+        calls = []
+
+        async def slow_fetch(_options):
+            calls.append(1)
+            await asyncio.sleep(0.2)
+            return {'keys': [_ec_jwk()]}
+
+        options = _options()
+        token = _token(_EC_KEY, 'ES256', _EC_KID)
+
+        async def verify_all():
+            return await asyncio.gather(*(verify_token_async(token, options) for _ in range(8)))
+
+        with patch('clerk_backend_api.security.verifytoken._fetch_jwks_async', side_effect=slow_fetch):
+            payloads = asyncio.run(verify_all())
+
+        assert [p['sub'] for p in payloads] == ['user_123'] * 8
+        assert len(calls) == 1
