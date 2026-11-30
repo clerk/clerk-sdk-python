@@ -98,13 +98,14 @@ def _verification_key_from_jwk(jwk: Dict[str, Any]) -> _VerificationKey:
 
 
 def _verification_key_from_pem(jwt_key: str) -> _VerificationKey:
-    """ Build a verification key from a PEM (SPKI) public key, RSA or EC P-256. """
+    """ Build a verification key from a PEM (SPKI) public key: RSA verifies
+    RS256 and EC P-256 verifies ES256, as in @clerk/backend. """
     pem = re.sub(r'(\r\n|\n|\r)', '', jwt_key)
     try:
         public_key = serialization.load_pem_public_key(pem.encode('utf-8'))
     except (ValueError, TypeError, UnsupportedAlgorithm) as e:
         raise jwt.InvalidKeyError('Could not parse the PEM public key.') from e
-    return _verification_key(public_key)
+    return _verification_key(public_key, 'RS256' if isinstance(public_key, RSAPublicKey) else 'ES256')
 
 
 def _verification_keys_from_jwks(jwks: Any) -> Dict[str, _VerificationKey]:

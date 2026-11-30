@@ -830,6 +830,24 @@ class TestSessionTokenPinnedPemFallback:
         assert exc_info.value.reason == TokenVerificationErrorReason.TOKEN_INVALID_SIGNATURE
         assert jwks.calls == 0
 
+    def test_pinned_rsa_pem_verifies_rs256_only(self, verify, jwks):
+        jwks.serve([_rsa_jwk()])
+
+        with pytest.raises(TokenVerificationError) as exc_info:
+            verify(_token(_RSA_KEY, 'RS384', _RSA_KID), VerifyTokenOptions(jwt_key=_pem(_RSA_KEY)))
+
+        assert exc_info.value.reason == TokenVerificationErrorReason.TOKEN_INVALID_SIGNATURE
+        assert jwks.calls == 0
+
+    def test_pinned_rsa_pem_falls_back_to_jwks_for_rs384_token(self, verify, jwks):
+        jwks.serve([_jwk(_RSA_KEY, _RSA_KID)])
+        options = _options(jwt_key=_pem(_RSA_KEY))
+
+        payload = verify(_token(_RSA_KEY, 'RS384', _RSA_KID), options)
+
+        assert payload['sub'] == 'user_123'
+        assert jwks.calls == 1
+
     def test_ec_pem_falls_back_to_jwks_for_rs256_token(self, verify, jwks, monkeypatch):
         # GIVEN an app that swapped in the instance's new P-256 PEM while
         # RS256 tokens minted before activation are still live
