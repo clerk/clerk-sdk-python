@@ -53,8 +53,10 @@ _PEM_TRAILER = '-----END PUBLIC KEY-----'
 
 # Concurrent cache misses for one instance share a single JWKS fetch: a caller
 # that waited while another refreshed the set reads it instead of fetching
-# again, so an older, slower response can never overwrite a newer set.
+# again, so an older, slower response can never overwrite a newer set. A failed
+# fetch is shared too, so waiters fail together instead of retrying in turn.
 _refresh_generation: Dict[str, int] = {}
+_refresh_failures: Dict[str, Exception] = {}
 _sync_refresh_locks: Dict[str, threading.Lock] = {}
 _async_refresh_locks: Dict[Tuple[str, int], asyncio.Lock] = {}
 _refresh_locks_guard = threading.Lock()
@@ -69,6 +71,15 @@ def _async_refresh_lock(scope: str) -> asyncio.Lock:
     key = (scope, id(asyncio.get_running_loop()))
     with _refresh_locks_guard:
         return _async_refresh_locks.setdefault(key, asyncio.Lock())
+
+
+def _raise_shared_failure(scope: str) -> None:
+    failure = _refresh_failures.get(scope)
+    if failure is None:
+        return
+    if isinstance(failure, TokenVerificationError):
+        raise TokenVerificationError(failure.reason) from failure
+    raise failure
 
 # Logged once per process: see _get_pinned_key.
 _pem_fallback_warning = {'logged': False}
@@ -378,9 +389,17 @@ def _get_remote_jwt_key(token: str, options: VerifyTokenOptions) -> _Verificatio
 
     generation = _refresh_generation.get(scope, 0)
     with _sync_refresh_lock(scope):
-        if _refresh_generation.get(scope, 0) == generation:
-            _cache_jwks(options, _fetch_jwks(options))
-            _refresh_generation[scope] = generation + 1
+        if _refresh_generation.get(scope, 0) != generation:
+            _raise_shared_failure(scope)
+        else:
+            try:
+                _cache_jwks(options, _fetch_jwks(options))
+                _refresh_failures.pop(scope, None)
+            except Exception as e:
+                _refresh_failures[scope] = e
+                raise
+            finally:
+                _refresh_generation[scope] = generation + 1
 
     key = _cached_key(scope, kid)
     if key is not None:
@@ -476,9 +495,17 @@ async def _get_remote_jwt_key_async(token: str, options: VerifyTokenOptions) -> 
 
     generation = _refresh_generation.get(scope, 0)
     async with _async_refresh_lock(scope):
-        if _refresh_generation.get(scope, 0) == generation:
-            _cache_jwks(options, await _fetch_jwks_async(options))
-            _refresh_generation[scope] = generation + 1
+        if _refresh_generation.get(scope, 0) != generation:
+            _raise_shared_failure(scope)
+        else:
+            try:
+                _cache_jwks(options, await _fetch_jwks_async(options))
+                _refresh_failures.pop(scope, None)
+            except Exception as e:
+                _refresh_failures[scope] = e
+                raise
+            finally:
+                _refresh_generation[scope] = generation + 1
 
     key = _cached_key(scope, kid)
     if key is not None:

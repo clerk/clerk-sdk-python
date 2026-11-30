@@ -971,3 +971,73 @@ class TestSessionTokenSharedJwksFetch:
 
         assert [p['sub'] for p in payloads] == ['user_123'] * 8
         assert len(calls) == 1
+
+    def test_concurrent_threads_share_one_failed_fetch(self):
+        calls = []
+
+        def failing_fetch(_options):
+            calls.append(1)
+            time.sleep(0.3)
+            raise TokenVerificationError(TokenVerificationErrorReason.JWK_FAILED_TO_LOAD)
+
+        def reason(token, options):
+            try:
+                verify_token(token, options)
+            except TokenVerificationError as e:
+                return e.reason
+
+        options = _options()
+        token = _token(_EC_KEY, 'ES256', _EC_KID)
+        with patch('clerk_backend_api.security.verifytoken._fetch_jwks', side_effect=failing_fetch):
+            with ThreadPoolExecutor(6) as pool:
+                reasons = list(pool.map(lambda _: reason(token, options), range(6)))
+
+        assert reasons == [TokenVerificationErrorReason.JWK_FAILED_TO_LOAD] * 6
+        assert len(calls) == 1
+
+    def test_concurrent_tasks_share_one_failed_fetch(self):
+        calls = []
+
+        async def failing_fetch(_options):
+            calls.append(1)
+            await asyncio.sleep(0.3)
+            raise TokenVerificationError(TokenVerificationErrorReason.JWK_FAILED_TO_LOAD)
+
+        options = _options()
+        token = _token(_EC_KEY, 'ES256', _EC_KID)
+
+        async def verify_all():
+            return await asyncio.gather(*(verify_token_async(token, options) for _ in range(6)), return_exceptions=True)
+
+        with patch('clerk_backend_api.security.verifytoken._fetch_jwks_async', side_effect=failing_fetch):
+            results = asyncio.run(verify_all())
+
+        assert [r.reason for r in results] == [TokenVerificationErrorReason.JWK_FAILED_TO_LOAD] * 6
+        assert len(calls) == 1
+
+    @pytest.mark.parametrize('kind', ['sync', 'async'])
+    def test_miss_after_a_failed_fetch_fetches_again(self, kind):
+        responses = [TokenVerificationError(TokenVerificationErrorReason.JWK_FAILED_TO_LOAD), {'keys': [_ec_jwk()]}]
+
+        def fetch(_options):
+            response = responses.pop(0)
+            if isinstance(response, Exception):
+                raise response
+            return response
+
+        async def fetch_async(options):
+            return fetch(options)
+
+        options = _options()
+        token = _token(_EC_KEY, 'ES256', _EC_KID)
+        if kind == 'sync':
+            run = lambda: verify_token(token, options)
+            target, side_effect = '_fetch_jwks', fetch
+        else:
+            run = lambda: asyncio.run(verify_token_async(token, options))
+            target, side_effect = '_fetch_jwks_async', fetch_async
+
+        with patch(f'clerk_backend_api.security.verifytoken.{target}', side_effect=side_effect):
+            with pytest.raises(TokenVerificationError):
+                run()
+            assert run()['sub'] == 'user_123'
