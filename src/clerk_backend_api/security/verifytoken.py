@@ -122,14 +122,14 @@ def _verification_key_from_jwk(jwk: Dict[str, Any]) -> _VerificationKey:
 
 
 def _verification_key_from_pem(jwt_key: str) -> _VerificationKey:
-    """ Build a verification key from the jwt_key PEM, parsed as @clerk/backend
-    parses it: the header and footer are optional, and whitespace and literal
-    `\\n` sequences, as in a PEM stored in an environment variable, are
-    ignored. RSA verifies RS256 and EC P-256 verifies ES256.
+    """ Build a verification key from the jwt_key PEM. The header and footer
+    are optional, and whitespace and literal `\\n` sequences, as in a PEM
+    stored in an environment variable, are ignored. RSA verifies RS256 and
+    EC P-256 verifies ES256.
 
     Any other key, or one that does not parse, becomes an RS256 key that
     verifies nothing: a token of another algorithm then falls back to the
-    JWKS when a secret key is set, as it does in @clerk/backend. """
+    JWKS when a secret key is set. """
     body = re.sub(r'\\n|\s', '', jwt_key.replace(_PEM_HEADER, '', 1).replace(_PEM_TRAILER, '', 1))
     try:
         public_key = serialization.load_der_public_key(base64.b64decode(body, validate=True))
@@ -363,9 +363,9 @@ def _get_remote_jwt_key(token: str, options: VerifyTokenOptions) -> _Verificatio
 
     Served from the instance's cache when it holds the kid. A kid missing from
     the cache refetches the JWKS once before failing, so a key added since the
-    last fetch is picked up. A bad signature never refetches, as in
-    @clerk/backend: a key rotated under the same kid is picked up when the
-    cache expires. Concurrent misses share one fetch.
+    last fetch is picked up. A bad signature never refetches: a key rotated
+    under the same kid is picked up when the cache expires. Concurrent misses
+    share one fetch.
 
     Args:
         token (str): The token from which to extract the kid.

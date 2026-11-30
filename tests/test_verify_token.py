@@ -780,7 +780,7 @@ class TestSessionTokenJwksRefetch:
 
     def test_signature_failure_does_not_refetch_jwks(self, verify, jwks):
         # The cached key for the kid is stale and the JWKS now has the new one,
-        # but like @clerk/backend a bad signature is final until the cache expires.
+        # but a bad signature is final until the cache expires.
         jwks.serve([_jwk(_OTHER_RSA_KEY, _RSA_KID, 'RS256')], [_rsa_jwk()])
         options = _options()
 
