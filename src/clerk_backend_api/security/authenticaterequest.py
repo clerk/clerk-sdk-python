@@ -96,7 +96,9 @@ def _build_verify_token_options(options: AuthenticateRequestOptions, session_tok
         return VerifyTokenOptions(
             audience=options.audience,
             authorized_parties=options.authorized_parties,
-            secret_key=None,
+            # Consulted only when jwt_key cannot verify the token's algorithm
+            # (an RSA jwt_key and an ES256 token): see _get_pinned_key.
+            secret_key=options.secret_key,
             clock_skew_in_ms=options.clock_skew_in_ms,
             jwt_key=options.jwt_key,
         )
@@ -127,8 +129,10 @@ def _process_payload(payload: Dict[str, Any]) -> None:
 
 
 def authenticate_request(request: Requestish, options: AuthenticateRequestOptions) -> RequestState:
-    """ Authenticates the session token. Networkless if the options.jwt_key is provided.
-       Otherwise, performs a network call to retrieve the JWKS from Clerk's Backend API."""
+    """ Authenticates the session token. Networkless if the options.jwt_key is provided
+       and can verify the token's algorithm. Otherwise, performs a network call to retrieve the
+       JWKS from Clerk's Backend API: always without a jwt_key, and with one when it cannot verify
+       the token's algorithm (an RSA jwt_key and an ES256 token) and a secret key is set."""
 
     session_token = _get_session_token(request)
 

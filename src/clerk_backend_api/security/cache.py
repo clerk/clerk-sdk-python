@@ -1,14 +1,16 @@
 import time
-from typing import Optional
+from typing import Dict, Generic, Optional, Tuple, TypeVar
 
-class Cache:
+T = TypeVar('T')
+
+class Cache(Generic[T]):
     """ In-memory cache with expiration. """
 
-    def __init__(self):
-        self.cache = {}
+    def __init__(self) -> None:
+        self.cache: Dict[str, Tuple[T, float]] = {}
         self.expiration_time = 300 # 5 minutes
 
-    def set(self, key: Optional[str], value: str):
+    def set(self, key: Optional[str], value: T):
         if key is None:
             return
 
@@ -18,7 +20,7 @@ class Cache:
         if key is not None:
             self.cache.pop(key, None)
 
-    def get(self, key: Optional[str]) -> Optional[str]:
+    def get(self, key: Optional[str]) -> Optional[T]:
         if key is None:
             return None
 

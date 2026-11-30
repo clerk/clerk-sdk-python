@@ -108,7 +108,8 @@ class VerifyTokenOptions:
         authorized_parties (Optional[List[str]]): An allowlist of origins to verify against.
         clock_skew_in_ms (int): Allowed time difference (in milliseconds) between the Clerk server (which generates the token)
                                 and the clock of the user's application server when validating a token. Defaults to 5000 ms.
-        jwt_key (Optional[str]): PEM Public Key used to verify the session token in a networkless manner.
+        jwt_key (Optional[str]): PEM public key (RSA or EC P-256) used to verify the session token in a networkless manner.
+            If it cannot verify the token's algorithm and a secret key is set, the JWKS is fetched instead.
         secret_key (Optional[str]): The Clerk secret key from the API Keys page in the Clerk Dashboard.
         api_url (str): The Clerk Backend API endpoint. Defaults to 'https://api.clerk.com'
         api_version (str): The version passed to the Clerk API. Defaults to 'v1'.
@@ -322,7 +323,8 @@ class AuthenticateRequestOptions:
 
     Attributes:
         secret_key (Optional[str]): The Clerk secret key from the API Keys page in the Clerk Dashboard.
-        jwt_key (Optional[str]): Used to verify the session token in a networkless manner.
+        jwt_key (Optional[str]): PEM public key (RSA or EC P-256) used to verify the session token in a networkless manner.
+            If it cannot verify the token's algorithm and a secret key is set, the JWKS is fetched instead.
         audience (Union[str, List[str], None]): An audience or list of audiences to verify against.
         authorized_parties (Optional[List[str]]): An allowlist of origins to verify against.
         clock_skew_in_ms (int): Allowed time difference (in milliseconds) between the Clerk server (which generates the token)

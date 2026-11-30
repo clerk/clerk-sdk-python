@@ -1,6 +1,15 @@
+import asyncio
+import json
+import time
+import uuid
 from unittest.mock import patch, AsyncMock
 
+import httpx
+import jwt
 import pytest
+from cryptography.hazmat.primitives import serialization
+from cryptography.hazmat.primitives.asymmetric import ec, rsa
+from jwt.algorithms import ECAlgorithm
 from clerk_backend_api.security.types import AuthenticateRequestOptions, AuthStatus, AuthErrorReason
 from clerk_backend_api.security.verifytoken import TokenVerificationError, TokenVerificationErrorReason, \
     VerifyTokenOptions
@@ -97,6 +106,17 @@ def test_valid_v1_token(mock_verify_token, session_token, default_options_with_s
     assert state.payload["sub"] == "user_123"
     assert "org_permissions" not in state.payload
     assert_verify_called_with(mock_verify_token, session_token, default_options_with_secret_key)
+
+@patch("clerk_backend_api.security.authenticaterequest.verify_token", autospec=True)
+def test_jwt_key_with_secret_key_passes_both_to_verify_token(mock_verify_token, session_token):
+    # verify_token needs the secret key to fall back to the JWKS when jwt_key
+    # cannot verify the token's algorithm (an RSA jwt_key and an ES256 token).
+    mock_verify_token.return_value = {"sub": "user_123"}
+    opts = AuthenticateRequestOptions(secret_key="test-secret", jwt_key="test-jwt-key")
+
+    authenticate_request(MockRequest(headers=make_headers(auth_token=session_token)), opts)
+
+    assert_verify_called_with(mock_verify_token, session_token, opts)
 
 @patch("clerk_backend_api.security.authenticaterequest.verify_token", autospec=True)
 def test_valid_v1_token_with_jwt_key(mock_verify_token, session_token, default_options_with_jwt_key):
@@ -1070,3 +1090,43 @@ async def test_async_m2m_token_with_machine_secret_key(mock_verify_token):
     assert m2m_machine_auth_object.token_type.value == "machine_token"
     assert m2m_machine_auth_object.id == "mt_2xhFjEI5X2qWRvtV13BzSj8H6Dk"
     assert m2m_machine_auth_object.machine_id == "mch_2xhFjEI5X2qWRvtV13BzSj8H6Dk"
+
+
+@pytest.mark.parametrize('mode', ['sync', 'async'])
+def test_rsa_jwt_key_with_secret_key_signs_in_es256_token_through_jwks(mode):
+    # GIVEN an app pinned to the instance's RSA PEM, with a secret key, after
+    # the instance started signing session tokens with ES256
+    rsa_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    ec_key = ec.generate_private_key(ec.SECP256R1())
+    kid = 'ins_e2e:ik_e2e'
+    ec_jwk = json.loads(ECAlgorithm.to_jwk(ec_key.public_key()))
+    ec_jwk.update({'kid': kid, 'alg': 'ES256', 'use': 'sig'})
+    rsa_pem = rsa_key.public_key().public_bytes(
+        encoding=serialization.Encoding.PEM,
+        format=serialization.PublicFormat.SubjectPublicKeyInfo,
+    ).decode('utf-8')
+    token = jwt.encode(
+        {'sub': 'user_123', 'exp': int(time.time()) + 60, 'azp': 'https://example.com'},
+        ec_key, algorithm='ES256', headers={'kid': kid},
+    )
+    opts = AuthenticateRequestOptions(
+        # Unique so the module-level JWKS cache starts empty for this test.
+        secret_key=f'sk_test_{uuid.uuid4().hex}',
+        jwt_key=rsa_pem,
+        authorized_parties=['https://example.com'],
+    )
+    request = MockRequest(headers=make_headers(auth_token=token))
+    jwks_response = httpx.Response(200, json={'keys': [ec_jwk]})
+
+    # WHEN the request is authenticated, with only the JWKS HTTP call stubbed
+    if mode == 'sync':
+        with patch('httpx.Client.get', return_value=jwks_response) as get:
+            state = authenticate_request(request, opts)
+    else:
+        with patch('httpx.AsyncClient.get', new_callable=AsyncMock, return_value=jwks_response) as get:
+            state = asyncio.run(authenticate_request_async(request, opts))
+
+    # THEN the token verifies against the JWKS EC key
+    assert state.status == AuthStatus.SIGNED_IN
+    assert state.payload is not None and state.payload['sub'] == 'user_123'
+    get.assert_called_once()
