@@ -35,7 +35,7 @@ class _VerificationKey(NamedTuple):
     an RS256 token.
     """
 
-    public_key: Union[RSAPublicKey, EllipticCurvePublicKey]
+    public_key: Optional[Union[RSAPublicKey, EllipticCurvePublicKey]]
     algorithms: Tuple[str, ...]
 
 
@@ -105,13 +105,21 @@ def _verification_key_from_pem(jwt_key: str) -> _VerificationKey:
     """ Build a verification key from the jwt_key PEM, parsed as @clerk/backend
     parses it: the header and footer are optional, and whitespace and literal
     `\\n` sequences, as in a PEM stored in an environment variable, are
-    ignored. RSA verifies RS256 and EC P-256 verifies ES256. """
+    ignored. RSA verifies RS256 and EC P-256 verifies ES256.
+
+    Any other key, or one that does not parse, becomes an RS256 key that
+    verifies nothing: a token of another algorithm then falls back to the
+    JWKS when a secret key is set, as it does in @clerk/backend. """
     body = re.sub(r'\\n|\s', '', jwt_key.replace(_PEM_HEADER, '', 1).replace(_PEM_TRAILER, '', 1))
     try:
         public_key = serialization.load_der_public_key(base64.b64decode(body, validate=True))
-    except (ValueError, TypeError, UnsupportedAlgorithm) as e:
-        raise jwt.InvalidKeyError('Could not parse the PEM public key.') from e
-    return _verification_key(public_key, 'RS256' if isinstance(public_key, RSAPublicKey) else 'ES256')
+    except (ValueError, TypeError, UnsupportedAlgorithm):
+        return _VerificationKey(None, ('RS256',))
+    if isinstance(public_key, RSAPublicKey):
+        return _VerificationKey(public_key, ('RS256',))
+    if isinstance(public_key, EllipticCurvePublicKey) and isinstance(public_key.curve, SECP256R1):
+        return _VerificationKey(public_key, ('ES256',))
+    return _VerificationKey(None, ('RS256',))
 
 
 def _verification_keys_from_jwks(jwks: Any) -> Dict[str, _VerificationKey]:
@@ -164,6 +172,8 @@ def _decode_token(token: str, key: _VerificationKey, options: VerifyTokenOptions
         raise jwt.InvalidAlgorithmError('The specified alg value is not allowed')
     if alg not in key.algorithms:
         raise _KeyAlgorithmMismatchError('The signing key cannot verify the token algorithm')
+    if key.public_key is None:
+        raise jwt.InvalidKeyError('The jwt_key is not an RSA or P-256 public key.')
 
     payload = jwt.decode(
         token,

@@ -853,6 +853,23 @@ class TestSessionTokenPinnedPemFallback:
 
         assert exc_info.value.reason == TokenVerificationErrorReason.JWK_FAILED_TO_RESOLVE
 
+    @pytest.mark.parametrize('jwt_key', [_pem(_P384_KEY), 'not a key'], ids=['p384', 'unparseable'])
+    def test_unusable_pinned_key_falls_back_to_jwks_for_es256_token(self, verify, jwks, jwt_key):
+        jwks.serve([_ec_jwk()])
+
+        payload = verify(_token(_EC_KEY, 'ES256', _EC_KID), _options(jwt_key=jwt_key))
+
+        assert payload['sub'] == 'user_123'
+        assert jwks.calls == 1
+
+    @pytest.mark.parametrize('jwt_key', [_pem(_P384_KEY), 'not a key'], ids=['p384', 'unparseable'])
+    def test_unusable_pinned_key_rejects_rs256_token(self, verify, jwks, jwt_key):
+        with pytest.raises(TokenVerificationError) as exc_info:
+            verify(_token(_RSA_KEY, 'RS256', _RSA_KID), _options(jwt_key=jwt_key))
+
+        assert exc_info.value.reason == TokenVerificationErrorReason.JWK_FAILED_TO_RESOLVE
+        assert jwks.calls == 0
+
     def test_pinned_rsa_pem_verifies_rs256_only(self, verify, jwks):
         jwks.serve([_rsa_jwk()])
 
