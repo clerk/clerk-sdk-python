@@ -71,7 +71,9 @@ def _get_session_token(request: Requestish) -> Optional[str]:
 
     bearer_token = request.headers.get('Authorization')
     if bearer_token is not None:
-        return bearer_token.replace('Bearer ', '')
+        scheme, _, token = bearer_token.strip().partition(' ')
+        if scheme.lower() == 'bearer' and token.strip():
+            return token.strip()
 
     cookie_header = request.headers.get('cookie')
     if cookie_header is not None:
