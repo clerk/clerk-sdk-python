@@ -473,7 +473,7 @@ class TestJwksCacheInstanceScoping:
 
     @staticmethod
     def _tenant(kid):
-        key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+        key = rsa.generate_private_key(public_exponent=65537, key_size=3072)
         jwk = json.loads(RSAAlgorithm.to_jwk(key.public_key()))
         jwk.update({'kid': kid, 'alg': 'RS256', 'use': 'sig'})
         token = jwt.encode({'sub': f'user_{kid}'}, key, algorithm='RS256', headers={'kid': kid})
@@ -537,8 +537,13 @@ class TestJwksCacheInstanceScoping:
 # Generating keys is slow, so the tests below share them. The JWKS cache is
 # module-level and scoped per secret key, so each test gets its own secret key
 # from _options() and starts with an empty cache.
-_RSA_KEY = rsa.generate_private_key(public_exponent=65537, key_size=2048)
-_OTHER_RSA_KEY = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+_RSA_KEY = rsa.generate_private_key(public_exponent=65537, key_size=3072)
+_OTHER_RSA_KEY = rsa.generate_private_key(public_exponent=65537, key_size=3072)
+# Instances sign with 2048-bit RSA keys today and are moving to 3072-bit keys.
+_RSA_KEYS_BY_SIZE = {
+    2048: rsa.generate_private_key(public_exponent=65537, key_size=2048),
+    3072: _RSA_KEY,
+}
 _EC_KEY = ec.generate_private_key(ec.SECP256R1())
 _P384_KEY = ec.generate_private_key(ec.SECP384R1())
 
@@ -733,6 +738,35 @@ class TestSessionTokenAlgorithms:
         payload = verify(_token(_EC_KEY, 'ES256', _EC_KID), _options())
 
         assert payload['sub'] == 'user_123'
+
+
+class TestRsaKeySizes:
+    """ Instances sign with 2048-bit RSA keys today and are moving to
+    3072-bit keys, so both sizes must verify, whether the key is pinned (with
+    or without the PEM header and footer) or fetched from the JWKS. """
+
+    @pytest.mark.parametrize('bits', sorted(_RSA_KEYS_BY_SIZE))
+    @pytest.mark.parametrize('pem_form', ['with_header', 'without_header'])
+    def test_token_verifies_against_pinned_pem(self, verify, jwks, bits, pem_form):
+        key = _RSA_KEYS_BY_SIZE[bits]
+        pem = _pem(key)
+        if pem_form == 'without_header':
+            pem = ''.join(line for line in pem.splitlines() if not line.startswith('-----'))
+
+        payload = verify(_token(key, 'RS256', _RSA_KID), _options(jwt_key=pem))
+
+        assert payload['sub'] == 'user_123'
+        assert jwks.calls == 0
+
+    @pytest.mark.parametrize('bits', sorted(_RSA_KEYS_BY_SIZE))
+    def test_token_verifies_against_jwks_key(self, verify, jwks, bits):
+        key = _RSA_KEYS_BY_SIZE[bits]
+        jwks.serve([_jwk(key, _RSA_KID, 'RS256')])
+
+        payload = verify(_token(key, 'RS256', _RSA_KID), _options())
+
+        assert payload['sub'] == 'user_123'
+        assert jwks.calls == 1
 
 
 class TestSessionTokenJwksRefetch:
