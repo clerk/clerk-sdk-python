@@ -1096,7 +1096,7 @@ async def test_async_m2m_token_with_machine_secret_key(mock_verify_token):
 def test_rsa_jwt_key_with_secret_key_signs_in_es256_token_through_jwks(mode):
     # GIVEN an app pinned to the instance's RSA PEM, with a secret key, after
     # the instance started signing session tokens with ES256
-    rsa_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    rsa_key = rsa.generate_private_key(public_exponent=65537, key_size=3072)
     ec_key = ec.generate_private_key(ec.SECP256R1())
     kid = 'ins_e2e:ik_e2e'
     ec_jwk = json.loads(ECAlgorithm.to_jwk(ec_key.public_key()))
