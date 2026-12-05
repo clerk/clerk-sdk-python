@@ -9,36 +9,47 @@ from clerk_backend_api.types import (
 )
 from clerk_backend_api.types.basemodel import current_filtered_dump
 from clerk_backend_api.utils import FieldMetadata, PathParamMetadata, RequestMetadata
+import pydantic
 from pydantic import model_serializer
 from typing import Optional
 from typing_extensions import Annotated, NotRequired, TypedDict
 
 
 class RevokeSessionRequestBodyTypedDict(TypedDict):
-    reset_client_trust: NotRequired[bool]
-    r"""When set to `true`, also clears Device Trust for the session's user and client, including when the session is already revoked.
-    Trust belongs to the user and client rather than the session, so this applies to the whole device, including any other session the user has on that client. Other users on the same client are unaffected.
-    For a session a native application received through hosted auth, this also clears the browser client the user signed in on.
-    The next sign-in by this user on the client counts as a new device: it can require a Device Trust challenge and sends the new device email.
+    reset_device_trust: NotRequired[bool]
+    r"""When set to `true`, also forgets the user's device that the session was signed in on, including when the session is already revoked.
+    Device Trust belongs to the user and device rather than the session, so this also covers any other session the user has on that device. Other users on the same device are unaffected.
+    For a session that a native application received through hosted auth, this also forgets the browser the user signed in on.
+    The user's next sign-in on a forgotten device counts as a new device. It can require a Device Trust challenge, and Clerk can send the new device email.
     A value that is not a boolean returns a 422 and does not revoke the session.
     """
+    reset_client_trust: NotRequired[bool]
+    r"""Use `reset_device_trust` instead. The device is forgotten when either parameter is `true`."""
 
 
 class RevokeSessionRequestBody(BaseModel):
-    reset_client_trust: Optional[bool] = False
-    r"""When set to `true`, also clears Device Trust for the session's user and client, including when the session is already revoked.
-    Trust belongs to the user and client rather than the session, so this applies to the whole device, including any other session the user has on that client. Other users on the same client are unaffected.
-    For a session a native application received through hosted auth, this also clears the browser client the user signed in on.
-    The next sign-in by this user on the client counts as a new device: it can require a Device Trust challenge and sends the new device email.
+    reset_device_trust: Optional[bool] = False
+    r"""When set to `true`, also forgets the user's device that the session was signed in on, including when the session is already revoked.
+    Device Trust belongs to the user and device rather than the session, so this also covers any other session the user has on that device. Other users on the same device are unaffected.
+    For a session that a native application received through hosted auth, this also forgets the browser the user signed in on.
+    The user's next sign-in on a forgotten device counts as a new device. It can require a Device Trust challenge, and Clerk can send the new device email.
     A value that is not a boolean returns a 422 and does not revoke the session.
     """
+
+    reset_client_trust: Annotated[
+        Optional[bool],
+        pydantic.Field(
+            deprecated="warning: ** DEPRECATED ** - This will be removed in a future release, please migrate away from it as soon as possible."
+        ),
+    ] = False
+    r"""Use `reset_device_trust` instead. The device is forgotten when either parameter is `true`."""
 
     @model_serializer(mode="wrap")
     def _serialize_model_with_info(self, handler, info):
         return serialize_with_info(self.serialize_model, handler, info)
 
     def serialize_model(self, handler):
-        optional_fields = set(["reset_client_trust"])
+        optional_fields = set(["reset_device_trust", "reset_client_trust"])
         exclude_none = current_exclude_none()
         skip_filtered = exclude_none is False or current_filtered_dump()
         serialized = handler(self)

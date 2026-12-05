@@ -20,6 +20,97 @@ class OAuthApplicationObject(str, Enum):
     OAUTH_APPLICATION = "oauth_application"
 
 
+class OAuthApplicationStatus(str, Enum):
+    r"""Whether the instance currently admits the client. Pre-registered clients are `explicitly_allowed`. Other clients are `blocked` when the instance blocks implicitly allowed clients, and `implicitly_allowed` otherwise."""
+
+    EXPLICITLY_ALLOWED = "explicitly_allowed"
+    IMPLICITLY_ALLOWED = "implicitly_allowed"
+    BLOCKED = "blocked"
+
+
+class MetadataStatus(str, Enum):
+    r"""The outcome of the last metadata document fetch, or `metadata_unavailable` when no fetched document backs the client."""
+
+    OK = "ok"
+    ERROR = "error"
+    METADATA_UNAVAILABLE = "metadata_unavailable"
+
+
+class ClientIDMetadataDocumentDetailsTypedDict(TypedDict):
+    r"""The admission and metadata state of a client identified by a Client ID Metadata Document. Null unless `client_id_metadata_document` is true."""
+
+    pre_registered: bool
+    r"""True when the client was pre-registered through the Dashboard or the Backend API. False when Clerk provisioned it on the client's first OAuth flow.
+
+    """
+    status: OAuthApplicationStatus
+    r"""Whether the instance currently admits the client. Pre-registered clients are `explicitly_allowed`. Other clients are `blocked` when the instance blocks implicitly allowed clients, and `implicitly_allowed` otherwise.
+
+    """
+    metadata_status: MetadataStatus
+    r"""The outcome of the last metadata document fetch, or `metadata_unavailable` when no fetched document backs the client.
+
+    """
+    metadata_fetched_at: Nullable[int]
+    r"""Unix timestamp in milliseconds of the last successful metadata document fetch.
+
+    """
+    metadata_error: Nullable[str]
+    r"""Why the last metadata document fetch failed, when `metadata_status` is `error`.
+
+    """
+
+
+class ClientIDMetadataDocumentDetails(BaseModel):
+    r"""The admission and metadata state of a client identified by a Client ID Metadata Document. Null unless `client_id_metadata_document` is true."""
+
+    pre_registered: bool
+    r"""True when the client was pre-registered through the Dashboard or the Backend API. False when Clerk provisioned it on the client's first OAuth flow.
+
+    """
+
+    status: OAuthApplicationStatus
+    r"""Whether the instance currently admits the client. Pre-registered clients are `explicitly_allowed`. Other clients are `blocked` when the instance blocks implicitly allowed clients, and `implicitly_allowed` otherwise.
+
+    """
+
+    metadata_status: MetadataStatus
+    r"""The outcome of the last metadata document fetch, or `metadata_unavailable` when no fetched document backs the client.
+
+    """
+
+    metadata_fetched_at: Nullable[int]
+    r"""Unix timestamp in milliseconds of the last successful metadata document fetch.
+
+    """
+
+    metadata_error: Nullable[str]
+    r"""Why the last metadata document fetch failed, when `metadata_status` is `error`.
+
+    """
+
+    @model_serializer(mode="wrap")
+    def _serialize_model_with_info(self, handler, info):
+        return serialize_with_info(self.serialize_model, handler, info)
+
+    def serialize_model(self, handler):
+        exclude_none = current_exclude_none()
+        skip_filtered = exclude_none is False or current_filtered_dump()
+        serialized = handler(self)
+        m = {}
+
+        for n, f in type(self).model_fields.items():
+            k = f.alias if f.alias is not None else n
+            if k not in serialized and n not in serialized and skip_filtered:
+                continue
+            val = serialized.get(k, serialized.get(n))
+
+            if val != UNSET_SENTINEL:
+                m[k] = val
+
+        return m
+
+
 class OAuthApplicationTypedDict(TypedDict):
     object: OAuthApplicationObject
     id: str
@@ -28,7 +119,17 @@ class OAuthApplicationTypedDict(TypedDict):
     client_id: str
     client_uri: Nullable[str]
     client_image_url: Nullable[str]
+    r"""The URL of the application's logo. For a client identified by a Client ID Metadata Document, this is the copy of the document's `logo_uri` that Clerk imports and hosts. Clerk starts the import when the client is registered or first starts an OAuth flow, and this is null until the import finishes.
+
+    """
     dynamically_registered: bool
+    client_id_metadata_document: bool
+    r"""True when `client_id` is the HTTPS URL of the client's Client ID Metadata Document (CIMD) rather than an identifier Clerk generated. The metadata document defines the client's redirect URIs. Clerk always makes these clients public, with PKCE and the consent screen required.
+
+    """
+    client_id_metadata_document_details: Nullable[
+        ClientIDMetadataDocumentDetailsTypedDict
+    ]
     consent_screen_enabled: bool
     pkce_required: bool
     audience_uri: Nullable[str]
@@ -75,8 +176,18 @@ class OAuthApplication(BaseModel):
     client_uri: Nullable[str]
 
     client_image_url: Nullable[str]
+    r"""The URL of the application's logo. For a client identified by a Client ID Metadata Document, this is the copy of the document's `logo_uri` that Clerk imports and hosts. Clerk starts the import when the client is registered or first starts an OAuth flow, and this is null until the import finishes.
+
+    """
 
     dynamically_registered: bool
+
+    client_id_metadata_document: bool
+    r"""True when `client_id` is the HTTPS URL of the client's Client ID Metadata Document (CIMD) rather than an identifier Clerk generated. The metadata document defines the client's redirect URIs. Clerk always makes these clients public, with PKCE and the consent screen required.
+
+    """
+
+    client_id_metadata_document_details: Nullable[ClientIDMetadataDocumentDetails]
 
     consent_screen_enabled: bool
 

@@ -12,6 +12,7 @@ from clerk_backend_api.types import (
 )
 from clerk_backend_api.types.basemodel import current_filtered_dump
 from clerk_backend_api.utils import FieldMetadata, PathParamMetadata, RequestMetadata
+import pydantic
 from pydantic import model_serializer
 from typing import List, Optional
 from typing_extensions import Annotated, NotRequired, TypedDict
@@ -76,11 +77,13 @@ class UpdateUserRequestBodyTypedDict(TypedDict):
     r"""Set it to `true` if you're updating the user's password and want to skip any password policy settings check. This parameter can only be used when providing a `password`."""
     sign_out_of_other_sessions: NotRequired[Nullable[bool]]
     r"""Set to `true` to sign out the user from all their active sessions once their password is updated. This parameter can only be used when providing a `password`."""
-    reset_client_trust: NotRequired[Nullable[bool]]
-    r"""When set to `true`, also clears Device Trust for the user on every client, whether or not the instance has Device Trust enabled.
-    The next sign-in by this user on any client counts as a new device: it can require a Device Trust challenge and trigger the new device email.
-    This parameter can only be used when providing a `password` and setting `sign_out_of_other_sessions` to `true`, otherwise a 422 is returned and the user is not updated.
+    reset_device_trust: NotRequired[Nullable[bool]]
+    r"""When set to `true`, also forgets all of the user's devices.
+    The user's next sign-in on any device counts as a new device. It can require a Device Trust challenge, and Clerk can send the new device email.
+    This parameter can only be used when providing a `password` or `password_digest` and setting `sign_out_of_other_sessions` to `true`. Otherwise, a 422 is returned and the user is not updated.
     """
+    reset_client_trust: NotRequired[Nullable[bool]]
+    r"""Use `reset_device_trust` instead. The devices are forgotten when either parameter is `true`."""
     totp_secret: NotRequired[Nullable[str]]
     r"""In case TOTP is configured on the instance, you can provide the secret to enable it on the specific user without the need to reset it."""
     backup_codes: NotRequired[List[str]]
@@ -99,6 +102,8 @@ class UpdateUserRequestBodyTypedDict(TypedDict):
     r"""A custom date/time denoting _when_ the user signed up to the application."""
     bypass_client_trust: NotRequired[Nullable[bool]]
     r"""When set to `true`, the user will bypass Device Trust checks during sign-in."""
+    app_review_account: NotRequired[Nullable[bool]]
+    r"""When set to `true`, the user can sign in with a password on an instance with the Native API on, even when password sign-in is off, and skips Device Trust checks. Use it for the account you give App Store and Google Play reviewers. Turning it on requires the Native API, a password, and an instance that does not require multi-factor authentication."""
 
 
 class UpdateUserRequestBody(BaseModel):
@@ -176,11 +181,19 @@ class UpdateUserRequestBody(BaseModel):
     sign_out_of_other_sessions: OptionalNullable[bool] = UNSET
     r"""Set to `true` to sign out the user from all their active sessions once their password is updated. This parameter can only be used when providing a `password`."""
 
-    reset_client_trust: OptionalNullable[bool] = UNSET
-    r"""When set to `true`, also clears Device Trust for the user on every client, whether or not the instance has Device Trust enabled.
-    The next sign-in by this user on any client counts as a new device: it can require a Device Trust challenge and trigger the new device email.
-    This parameter can only be used when providing a `password` and setting `sign_out_of_other_sessions` to `true`, otherwise a 422 is returned and the user is not updated.
+    reset_device_trust: OptionalNullable[bool] = UNSET
+    r"""When set to `true`, also forgets all of the user's devices.
+    The user's next sign-in on any device counts as a new device. It can require a Device Trust challenge, and Clerk can send the new device email.
+    This parameter can only be used when providing a `password` or `password_digest` and setting `sign_out_of_other_sessions` to `true`. Otherwise, a 422 is returned and the user is not updated.
     """
+
+    reset_client_trust: Annotated[
+        OptionalNullable[bool],
+        pydantic.Field(
+            deprecated="warning: ** DEPRECATED ** - This will be removed in a future release, please migrate away from it as soon as possible."
+        ),
+    ] = UNSET
+    r"""Use `reset_device_trust` instead. The devices are forgotten when either parameter is `true`."""
 
     totp_secret: OptionalNullable[str] = UNSET
     r"""In case TOTP is configured on the instance, you can provide the secret to enable it on the specific user without the need to reset it."""
@@ -209,6 +222,9 @@ class UpdateUserRequestBody(BaseModel):
     bypass_client_trust: OptionalNullable[bool] = UNSET
     r"""When set to `true`, the user will bypass Device Trust checks during sign-in."""
 
+    app_review_account: OptionalNullable[bool] = UNSET
+    r"""When set to `true`, the user can sign in with a password on an instance with the Native API on, even when password sign-in is off, and skips Device Trust checks. Use it for the account you give App Store and Google Play reviewers. Turning it on requires the Native API, a password, and an instance that does not require multi-factor authentication."""
+
     @model_serializer(mode="wrap")
     def _serialize_model_with_info(self, handler, info):
         return serialize_with_info(self.serialize_model, handler, info)
@@ -232,6 +248,7 @@ class UpdateUserRequestBody(BaseModel):
                 "password_hasher",
                 "skip_password_checks",
                 "sign_out_of_other_sessions",
+                "reset_device_trust",
                 "reset_client_trust",
                 "totp_secret",
                 "backup_codes",
@@ -242,6 +259,7 @@ class UpdateUserRequestBody(BaseModel):
                 "create_organizations_limit",
                 "created_at",
                 "bypass_client_trust",
+                "app_review_account",
             ]
         )
         nullable_fields = set(
@@ -260,6 +278,7 @@ class UpdateUserRequestBody(BaseModel):
                 "password",
                 "skip_password_checks",
                 "sign_out_of_other_sessions",
+                "reset_device_trust",
                 "reset_client_trust",
                 "totp_secret",
                 "delete_self_enabled",
@@ -269,6 +288,7 @@ class UpdateUserRequestBody(BaseModel):
                 "create_organizations_limit",
                 "created_at",
                 "bypass_client_trust",
+                "app_review_account",
             ]
         )
         exclude_none = current_exclude_none()

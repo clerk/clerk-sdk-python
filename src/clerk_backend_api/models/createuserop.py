@@ -163,6 +163,8 @@ class CreateUserRequestBodyTypedDict(TypedDict):
     r"""A custom date/time denoting _when_ the user signed up to the application, specified in RFC3339 format (e.g. `2012-10-20T07:15:20.902Z`)."""
     bypass_client_trust: NotRequired[Nullable[bool]]
     r"""When set to `true`, the user will bypass Device Trust checks during sign-in."""
+    app_review_account: NotRequired[Nullable[bool]]
+    r"""When set to `true`, the user can sign in with a password on an instance with the Native API on, even when password sign-in is off, and skips Device Trust checks. Use it for the account you give App Store and Google Play reviewers. Turning it on requires the Native API, a password, and an instance that does not require multi-factor authentication."""
     banned: NotRequired[Nullable[bool]]
     r"""When set to `true`, the user is created already banned and cannot sign in.
     Requires the same plan support as the ban user endpoint.
@@ -339,6 +341,9 @@ class CreateUserRequestBody(BaseModel):
     bypass_client_trust: OptionalNullable[bool] = UNSET
     r"""When set to `true`, the user will bypass Device Trust checks during sign-in."""
 
+    app_review_account: OptionalNullable[bool] = UNSET
+    r"""When set to `true`, the user can sign in with a password on an instance with the Native API on, even when password sign-in is off, and skips Device Trust checks. Use it for the account you give App Store and Google Play reviewers. Turning it on requires the Native API, a password, and an instance that does not require multi-factor authentication."""
+
     banned: OptionalNullable[bool] = UNSET
     r"""When set to `true`, the user is created already banned and cannot sign in.
     Requires the same plan support as the ban user endpoint.
@@ -386,6 +391,7 @@ class CreateUserRequestBody(BaseModel):
                 "create_organizations_limit",
                 "created_at",
                 "bypass_client_trust",
+                "app_review_account",
                 "banned",
                 "locked",
             ]
@@ -412,6 +418,7 @@ class CreateUserRequestBody(BaseModel):
                 "create_organizations_limit",
                 "created_at",
                 "bypass_client_trust",
+                "app_review_account",
                 "banned",
                 "locked",
             ]
