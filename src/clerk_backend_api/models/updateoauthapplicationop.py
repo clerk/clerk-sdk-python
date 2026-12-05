@@ -28,7 +28,7 @@ class UpdateOAuthApplicationRequestBodyTypedDict(TypedDict):
     callback_url: NotRequired[Nullable[str]]
     r"""The new callback URL of the OAuth application"""
     scopes: NotRequired[Nullable[str]]
-    r"""Replace the application's complete built-in and custom scope ceiling. Provide scope keys as a space-delimited string. Custom keys must exist in the instance OAuth scope catalog. Required built-in scopes, such as `offline_access`, must be included in the replacement set, otherwise the request is rejected. Omit this field to leave all scope assignments unchanged."""
+    r"""Replace the application's complete built-in and custom scope ceiling. Provide scope keys as a space-delimited string. Custom keys must exist in the instance OAuth scope catalog. For applications on the new OAuth provider, Clerk adds required built-in scopes, such as `offline_access`, when they are missing. Omit this field to leave all scope assignments unchanged."""
     consent_screen_enabled: NotRequired[Nullable[bool]]
     r"""True to enable a consent screen to display in the authentication flow. This cannot be disabled for dynamically registered OAuth Applications."""
     pkce_required: NotRequired[Nullable[bool]]
@@ -63,7 +63,7 @@ class UpdateOAuthApplicationRequestBody(BaseModel):
     r"""The new callback URL of the OAuth application"""
 
     scopes: OptionalNullable[str] = UNSET
-    r"""Replace the application's complete built-in and custom scope ceiling. Provide scope keys as a space-delimited string. Custom keys must exist in the instance OAuth scope catalog. Required built-in scopes, such as `offline_access`, must be included in the replacement set, otherwise the request is rejected. Omit this field to leave all scope assignments unchanged."""
+    r"""Replace the application's complete built-in and custom scope ceiling. Provide scope keys as a space-delimited string. Custom keys must exist in the instance OAuth scope catalog. For applications on the new OAuth provider, Clerk adds required built-in scopes, such as `offline_access`, when they are missing. Omit this field to leave all scope assignments unchanged."""
 
     consent_screen_enabled: OptionalNullable[bool] = UNSET
     r"""True to enable a consent screen to display in the authentication flow. This cannot be disabled for dynamically registered OAuth Applications."""

@@ -257,6 +257,7 @@ class Users(BaseSDK):
         create_organizations_limit: OptionalNullable[int] = UNSET,
         created_at: OptionalNullable[str] = UNSET,
         bypass_client_trust: OptionalNullable[bool] = UNSET,
+        app_review_account: OptionalNullable[bool] = UNSET,
         banned: OptionalNullable[bool] = UNSET,
         locked: OptionalNullable[bool] = UNSET,
         retries: OptionalNullable[utils.RetryConfig] = UNSET,
@@ -354,6 +355,7 @@ class Users(BaseSDK):
 
         :param created_at: A custom date/time denoting _when_ the user signed up to the application, specified in RFC3339 format (e.g. `2012-10-20T07:15:20.902Z`).
         :param bypass_client_trust: When set to `true`, the user will bypass Device Trust checks during sign-in.
+        :param app_review_account: When set to `true`, the user can sign in with a password on an instance with the Native API on, even when password sign-in is off, and skips Device Trust checks. Use it for the account you give App Store and Google Play reviewers. Turning it on requires the Native API, a password, and an instance that does not require multi-factor authentication.
         :param banned: When set to `true`, the user is created already banned and cannot sign in.
             Requires the same plan support as the ban user endpoint.
         :param locked: When set to `true`, the user is created already locked.
@@ -412,6 +414,7 @@ class Users(BaseSDK):
             create_organizations_limit=create_organizations_limit,
             created_at=created_at,
             bypass_client_trust=bypass_client_trust,
+            app_review_account=app_review_account,
             banned=banned,
             locked=locked,
         )
@@ -517,6 +520,7 @@ class Users(BaseSDK):
         create_organizations_limit: OptionalNullable[int] = UNSET,
         created_at: OptionalNullable[str] = UNSET,
         bypass_client_trust: OptionalNullable[bool] = UNSET,
+        app_review_account: OptionalNullable[bool] = UNSET,
         banned: OptionalNullable[bool] = UNSET,
         locked: OptionalNullable[bool] = UNSET,
         retries: OptionalNullable[utils.RetryConfig] = UNSET,
@@ -614,6 +618,7 @@ class Users(BaseSDK):
 
         :param created_at: A custom date/time denoting _when_ the user signed up to the application, specified in RFC3339 format (e.g. `2012-10-20T07:15:20.902Z`).
         :param bypass_client_trust: When set to `true`, the user will bypass Device Trust checks during sign-in.
+        :param app_review_account: When set to `true`, the user can sign in with a password on an instance with the Native API on, even when password sign-in is off, and skips Device Trust checks. Use it for the account you give App Store and Google Play reviewers. Turning it on requires the Native API, a password, and an instance that does not require multi-factor authentication.
         :param banned: When set to `true`, the user is created already banned and cannot sign in.
             Requires the same plan support as the ban user endpoint.
         :param locked: When set to `true`, the user is created already locked.
@@ -672,6 +677,7 @@ class Users(BaseSDK):
             create_organizations_limit=create_organizations_limit,
             created_at=created_at,
             bypass_client_trust=bypass_client_trust,
+            app_review_account=app_review_account,
             banned=banned,
             locked=locked,
         )
@@ -932,6 +938,7 @@ class Users(BaseSDK):
         self,
         *,
         user_id: str,
+        include_directory_data: Optional[bool] = None,
         retries: OptionalNullable[utils.RetryConfig] = UNSET,
         server_url: Optional[str] = None,
         timeout_ms: Optional[int] = None,
@@ -942,6 +949,8 @@ class Users(BaseSDK):
         Retrieve the details of a user
 
         :param user_id: The ID of the user to retrieve
+        :param include_directory_data: When `true`, the user includes `directories`, their Directory Sync links and the groups they
+            belong to in each directory.
         :param retries: Override the default retry configuration for this method
         :param server_url: Override the default server URL for this method
         :param timeout_ms: Override the default request timeout configuration for this method in milliseconds
@@ -959,6 +968,7 @@ class Users(BaseSDK):
 
         request = models.GetUserRequest(
             user_id=user_id,
+            include_directory_data=include_directory_data,
         )
 
         req = self._build_request(
@@ -1008,7 +1018,9 @@ class Users(BaseSDK):
         response_data: Any = None
         if utils.match_response(http_res, "200", "application/json"):
             return unmarshal_json_response(models.User, http_res)
-        if utils.match_response(http_res, ["400", "401", "404"], "application/json"):
+        if utils.match_response(
+            http_res, ["400", "401", "404", "422"], "application/json"
+        ):
             response_data = unmarshal_json_response(models.ClerkErrorsData, http_res)
             raise models.ClerkErrors(response_data, http_res)
         if utils.match_response(http_res, "4XX", "*"):
@@ -1024,6 +1036,7 @@ class Users(BaseSDK):
         self,
         *,
         user_id: str,
+        include_directory_data: Optional[bool] = None,
         retries: OptionalNullable[utils.RetryConfig] = UNSET,
         server_url: Optional[str] = None,
         timeout_ms: Optional[int] = None,
@@ -1034,6 +1047,8 @@ class Users(BaseSDK):
         Retrieve the details of a user
 
         :param user_id: The ID of the user to retrieve
+        :param include_directory_data: When `true`, the user includes `directories`, their Directory Sync links and the groups they
+            belong to in each directory.
         :param retries: Override the default retry configuration for this method
         :param server_url: Override the default server URL for this method
         :param timeout_ms: Override the default request timeout configuration for this method in milliseconds
@@ -1051,6 +1066,7 @@ class Users(BaseSDK):
 
         request = models.GetUserRequest(
             user_id=user_id,
+            include_directory_data=include_directory_data,
         )
 
         req = self._build_request_async(
@@ -1100,7 +1116,9 @@ class Users(BaseSDK):
         response_data: Any = None
         if utils.match_response(http_res, "200", "application/json"):
             return unmarshal_json_response(models.User, http_res)
-        if utils.match_response(http_res, ["400", "401", "404"], "application/json"):
+        if utils.match_response(
+            http_res, ["400", "401", "404", "422"], "application/json"
+        ):
             response_data = unmarshal_json_response(models.ClerkErrorsData, http_res)
             raise models.ClerkErrors(response_data, http_res)
         if utils.match_response(http_res, "4XX", "*"):
@@ -1132,6 +1150,7 @@ class Users(BaseSDK):
         password_hasher: Optional[str] = None,
         skip_password_checks: OptionalNullable[bool] = UNSET,
         sign_out_of_other_sessions: OptionalNullable[bool] = UNSET,
+        reset_device_trust: OptionalNullable[bool] = UNSET,
         reset_client_trust: OptionalNullable[bool] = UNSET,
         totp_secret: OptionalNullable[str] = UNSET,
         backup_codes: Optional[Iterable[str]] = None,
@@ -1142,6 +1161,7 @@ class Users(BaseSDK):
         create_organizations_limit: OptionalNullable[int] = UNSET,
         created_at: OptionalNullable[str] = UNSET,
         bypass_client_trust: OptionalNullable[bool] = UNSET,
+        app_review_account: OptionalNullable[bool] = UNSET,
         retries: OptionalNullable[utils.RetryConfig] = UNSET,
         server_url: Optional[str] = None,
         timeout_ms: Optional[int] = None,
@@ -1193,9 +1213,10 @@ class Users(BaseSDK):
             Each of the supported hashers expects the incoming digest to be in a particular format. See the [Clerk docs](https://clerk.com/docs/references/backend/user/create-user) for more information.
         :param skip_password_checks: Set it to `true` if you're updating the user's password and want to skip any password policy settings check. This parameter can only be used when providing a `password`.
         :param sign_out_of_other_sessions: Set to `true` to sign out the user from all their active sessions once their password is updated. This parameter can only be used when providing a `password`.
-        :param reset_client_trust: When set to `true`, also clears Device Trust for the user on every client, whether or not the instance has Device Trust enabled.
-            The next sign-in by this user on any client counts as a new device: it can require a Device Trust challenge and trigger the new device email.
-            This parameter can only be used when providing a `password` and setting `sign_out_of_other_sessions` to `true`, otherwise a 422 is returned and the user is not updated.
+        :param reset_device_trust: When set to `true`, also forgets all of the user's devices.
+            The user's next sign-in on any device counts as a new device. It can require a Device Trust challenge, and Clerk can send the new device email.
+            This parameter can only be used when providing a `password` or `password_digest` and setting `sign_out_of_other_sessions` to `true`. Otherwise, a 422 is returned and the user is not updated.
+        :param reset_client_trust: Use `reset_device_trust` instead. The devices are forgotten when either parameter is `true`.
         :param totp_secret: In case TOTP is configured on the instance, you can provide the secret to enable it on the specific user without the need to reset it.
         :param backup_codes: If Backup Codes are configured on the instance, you can provide them to enable it on the specific user without the need to reset them.
         :param delete_self_enabled: If true, the user can delete themselves with the Frontend API.
@@ -1205,6 +1226,7 @@ class Users(BaseSDK):
         :param create_organizations_limit: The maximum number of organizations the user can create. 0 means unlimited.
         :param created_at: A custom date/time denoting _when_ the user signed up to the application.
         :param bypass_client_trust: When set to `true`, the user will bypass Device Trust checks during sign-in.
+        :param app_review_account: When set to `true`, the user can sign in with a password on an instance with the Native API on, even when password sign-in is off, and skips Device Trust checks. Use it for the account you give App Store and Google Play reviewers. Turning it on requires the Native API, a password, and an instance that does not require multi-factor authentication.
         :param retries: Override the default retry configuration for this method
         :param server_url: Override the default server URL for this method
         :param timeout_ms: Override the default request timeout configuration for this method in milliseconds
@@ -1239,6 +1261,7 @@ class Users(BaseSDK):
                 password_hasher=password_hasher,
                 skip_password_checks=skip_password_checks,
                 sign_out_of_other_sessions=sign_out_of_other_sessions,
+                reset_device_trust=reset_device_trust,
                 reset_client_trust=reset_client_trust,
                 totp_secret=totp_secret,
                 backup_codes=utils.unmarshal(backup_codes, Optional[List[str]]),
@@ -1249,6 +1272,7 @@ class Users(BaseSDK):
                 create_organizations_limit=create_organizations_limit,
                 created_at=created_at,
                 bypass_client_trust=bypass_client_trust,
+                app_review_account=app_review_account,
             ),
         )
 
@@ -1336,6 +1360,7 @@ class Users(BaseSDK):
         password_hasher: Optional[str] = None,
         skip_password_checks: OptionalNullable[bool] = UNSET,
         sign_out_of_other_sessions: OptionalNullable[bool] = UNSET,
+        reset_device_trust: OptionalNullable[bool] = UNSET,
         reset_client_trust: OptionalNullable[bool] = UNSET,
         totp_secret: OptionalNullable[str] = UNSET,
         backup_codes: Optional[Iterable[str]] = None,
@@ -1346,6 +1371,7 @@ class Users(BaseSDK):
         create_organizations_limit: OptionalNullable[int] = UNSET,
         created_at: OptionalNullable[str] = UNSET,
         bypass_client_trust: OptionalNullable[bool] = UNSET,
+        app_review_account: OptionalNullable[bool] = UNSET,
         retries: OptionalNullable[utils.RetryConfig] = UNSET,
         server_url: Optional[str] = None,
         timeout_ms: Optional[int] = None,
@@ -1397,9 +1423,10 @@ class Users(BaseSDK):
             Each of the supported hashers expects the incoming digest to be in a particular format. See the [Clerk docs](https://clerk.com/docs/references/backend/user/create-user) for more information.
         :param skip_password_checks: Set it to `true` if you're updating the user's password and want to skip any password policy settings check. This parameter can only be used when providing a `password`.
         :param sign_out_of_other_sessions: Set to `true` to sign out the user from all their active sessions once their password is updated. This parameter can only be used when providing a `password`.
-        :param reset_client_trust: When set to `true`, also clears Device Trust for the user on every client, whether or not the instance has Device Trust enabled.
-            The next sign-in by this user on any client counts as a new device: it can require a Device Trust challenge and trigger the new device email.
-            This parameter can only be used when providing a `password` and setting `sign_out_of_other_sessions` to `true`, otherwise a 422 is returned and the user is not updated.
+        :param reset_device_trust: When set to `true`, also forgets all of the user's devices.
+            The user's next sign-in on any device counts as a new device. It can require a Device Trust challenge, and Clerk can send the new device email.
+            This parameter can only be used when providing a `password` or `password_digest` and setting `sign_out_of_other_sessions` to `true`. Otherwise, a 422 is returned and the user is not updated.
+        :param reset_client_trust: Use `reset_device_trust` instead. The devices are forgotten when either parameter is `true`.
         :param totp_secret: In case TOTP is configured on the instance, you can provide the secret to enable it on the specific user without the need to reset it.
         :param backup_codes: If Backup Codes are configured on the instance, you can provide them to enable it on the specific user without the need to reset them.
         :param delete_self_enabled: If true, the user can delete themselves with the Frontend API.
@@ -1409,6 +1436,7 @@ class Users(BaseSDK):
         :param create_organizations_limit: The maximum number of organizations the user can create. 0 means unlimited.
         :param created_at: A custom date/time denoting _when_ the user signed up to the application.
         :param bypass_client_trust: When set to `true`, the user will bypass Device Trust checks during sign-in.
+        :param app_review_account: When set to `true`, the user can sign in with a password on an instance with the Native API on, even when password sign-in is off, and skips Device Trust checks. Use it for the account you give App Store and Google Play reviewers. Turning it on requires the Native API, a password, and an instance that does not require multi-factor authentication.
         :param retries: Override the default retry configuration for this method
         :param server_url: Override the default server URL for this method
         :param timeout_ms: Override the default request timeout configuration for this method in milliseconds
@@ -1443,6 +1471,7 @@ class Users(BaseSDK):
                 password_hasher=password_hasher,
                 skip_password_checks=skip_password_checks,
                 sign_out_of_other_sessions=sign_out_of_other_sessions,
+                reset_device_trust=reset_device_trust,
                 reset_client_trust=reset_client_trust,
                 totp_secret=totp_secret,
                 backup_codes=utils.unmarshal(backup_codes, Optional[List[str]]),
@@ -1453,6 +1482,7 @@ class Users(BaseSDK):
                 create_organizations_limit=create_organizations_limit,
                 created_at=created_at,
                 bypass_client_trust=bypass_client_trust,
+                app_review_account=app_review_account,
             ),
         )
 

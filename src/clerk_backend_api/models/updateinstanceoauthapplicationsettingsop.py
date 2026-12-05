@@ -12,7 +12,7 @@ from clerk_backend_api.types import (
 )
 from clerk_backend_api.types.basemodel import current_filtered_dump
 from pydantic import model_serializer
-from typing import List
+from typing import List, Optional
 from typing_extensions import NotRequired, TypedDict
 
 
@@ -33,6 +33,12 @@ class UpdateInstanceOAuthApplicationSettingsRequestBodyTypedDict(TypedDict):
     r"""Whether refresh grants without a resource can adopt the requested resource when audience claims are enabled."""
     pkce_required: NotRequired[Nullable[bool]]
     r"""Whether all new OAuth authorization-code requests must use PKCE with the S256 challenge method."""
+    refresh_token_rotation_grace_period: NotRequired[int]
+    r"""Seconds after a refresh during which the refresh token it replaced can be redeemed once more, for a client that never received the response. Only the token replaced by the most recent refresh is accepted; older refresh tokens are still treated as reuse. 0 makes refresh tokens strictly single use. Omit this field to leave the setting unchanged."""
+    revoke_oauth_grants_on_session_end: NotRequired[Nullable[bool]]
+    r"""Whether an OAuth grant ends once the Clerk Session the user approved it from has ended (sign-out, expiry, or revocation). Clerk then refuses the grant's refresh token with invalid_grant and revokes the grant, and refuses its access tokens at the userinfo, introspection, token exchange and access token verification endpoints. A JWT access token that a resource server verifies on its own stays valid until it expires. Grants issued before this was recorded, and grants not approved from a Session, are unaffected. Cannot be enabled for an application on the legacy OAuth 2.0 provider."""
+    revoke_oauth_grants_on_password_change: NotRequired[Nullable[bool]]
+    r"""Whether a password change that signs the user out of other sessions also revokes the user's OAuth grants (authorization codes, refresh tokens, and opaque access tokens). JWT access tokens cannot be revoked and stay valid until they expire. Requires the new OAuth IdP; applications on the legacy OAuth 2.0 provider are not affected."""
     client_id_metadata_documents_advertised: NotRequired[Nullable[bool]]
     r"""Whether the instance advertises support for Client ID Metadata Documents in its OAuth authorization server metadata."""
     client_id_metadata_documents_only_allow_pre_registered_clients: NotRequired[
@@ -69,6 +75,15 @@ class UpdateInstanceOAuthApplicationSettingsRequestBody(BaseModel):
     pkce_required: OptionalNullable[bool] = UNSET
     r"""Whether all new OAuth authorization-code requests must use PKCE with the S256 challenge method."""
 
+    refresh_token_rotation_grace_period: Optional[int] = None
+    r"""Seconds after a refresh during which the refresh token it replaced can be redeemed once more, for a client that never received the response. Only the token replaced by the most recent refresh is accepted; older refresh tokens are still treated as reuse. 0 makes refresh tokens strictly single use. Omit this field to leave the setting unchanged."""
+
+    revoke_oauth_grants_on_session_end: OptionalNullable[bool] = UNSET
+    r"""Whether an OAuth grant ends once the Clerk Session the user approved it from has ended (sign-out, expiry, or revocation). Clerk then refuses the grant's refresh token with invalid_grant and revokes the grant, and refuses its access tokens at the userinfo, introspection, token exchange and access token verification endpoints. A JWT access token that a resource server verifies on its own stays valid until it expires. Grants issued before this was recorded, and grants not approved from a Session, are unaffected. Cannot be enabled for an application on the legacy OAuth 2.0 provider."""
+
+    revoke_oauth_grants_on_password_change: OptionalNullable[bool] = UNSET
+    r"""Whether a password change that signs the user out of other sessions also revokes the user's OAuth grants (authorization codes, refresh tokens, and opaque access tokens). JWT access tokens cannot be revoked and stay valid until they expire. Requires the new OAuth IdP; applications on the legacy OAuth 2.0 provider are not affected."""
+
     client_id_metadata_documents_advertised: OptionalNullable[bool] = UNSET
     r"""Whether the instance advertises support for Client ID Metadata Documents in its OAuth authorization server metadata."""
 
@@ -96,6 +111,9 @@ class UpdateInstanceOAuthApplicationSettingsRequestBody(BaseModel):
                 "aud_claim_enabled",
                 "aud_claim_refresh_backfill_enabled",
                 "pkce_required",
+                "refresh_token_rotation_grace_period",
+                "revoke_oauth_grants_on_session_end",
+                "revoke_oauth_grants_on_password_change",
                 "client_id_metadata_documents_advertised",
                 "client_id_metadata_documents_only_allow_pre_registered_clients",
                 "client_id_metadata_documents_block_implicitly_allowed_clients",
@@ -110,6 +128,8 @@ class UpdateInstanceOAuthApplicationSettingsRequestBody(BaseModel):
                 "aud_claim_enabled",
                 "aud_claim_refresh_backfill_enabled",
                 "pkce_required",
+                "revoke_oauth_grants_on_session_end",
+                "revoke_oauth_grants_on_password_change",
                 "client_id_metadata_documents_advertised",
                 "client_id_metadata_documents_only_allow_pre_registered_clients",
                 "client_id_metadata_documents_block_implicitly_allowed_clients",

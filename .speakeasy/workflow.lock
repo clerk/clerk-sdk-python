@@ -1,9 +1,9 @@
-speakeasyVersion: 1.813.1
+speakeasyVersion: 1.813.4
 sources:
     clerk-openapi:
         sourceNamespace: clerk-openapi
-        sourceRevisionDigest: sha256:ad24e39ef44e3bbb155273b8cd873581e48e9f7b6d689a3b649555cd38310bd9
-        sourceBlobDigest: sha256:cf5e1cbf36b607f74a03720f0905dfae58546c28a58543f1b3574c48b916dac6
+        sourceRevisionDigest: sha256:76b6fbc4e1541507fc7d8ae955581e5a80caaedbe8e5b9e640ef6a5ce808f36a
+        sourceBlobDigest: sha256:7e59dc536aca92615295bd507556b16fc7ad7322c1827b4882d7ba7ef65964d6
         tags:
             - latest
             - "2026-05-12"
@@ -11,10 +11,10 @@ targets:
     clerk-sdk-python:
         source: clerk-openapi
         sourceNamespace: clerk-openapi
-        sourceRevisionDigest: sha256:ad24e39ef44e3bbb155273b8cd873581e48e9f7b6d689a3b649555cd38310bd9
-        sourceBlobDigest: sha256:cf5e1cbf36b607f74a03720f0905dfae58546c28a58543f1b3574c48b916dac6
+        sourceRevisionDigest: sha256:76b6fbc4e1541507fc7d8ae955581e5a80caaedbe8e5b9e640ef6a5ce808f36a
+        sourceBlobDigest: sha256:7e59dc536aca92615295bd507556b16fc7ad7322c1827b4882d7ba7ef65964d6
         codeSamplesNamespace: clerk-openapi-python-code-samples
-        codeSamplesRevisionDigest: sha256:6b63fe534511c8f843e3c5e4e55e96c3e274efdd6b57218c578d1fdf6bc34212
+        codeSamplesRevisionDigest: sha256:26df5b6ef5cf709aa3b738f987d0cb430186c81979e9dea41fdf7b6ba5231ebf
 workflow:
     workflowVersion: 1.0.0
     speakeasyVersion: latest
