@@ -89,6 +89,10 @@ class TokenPrefix(Enum):
     MACHINE_TOKEN_PREFIX = 'm2m_'
     MACHINE_TOKEN_PREFIX_V2 = 'mt_'
 
+class TokenCategory(Enum):
+    SESSION_TOKEN = 'cl_B7d4PD111AAA'
+    JWT_TEMPLATE = 'cl_B7d4PD222AAA'
+
 
 class TokenVerificationError(Exception):
     """Exception raised when token verification fails"""

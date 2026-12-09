@@ -10,7 +10,7 @@ import pytest
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import ec, rsa
 from jwt.algorithms import ECAlgorithm
-from clerk_backend_api.security.types import AuthenticateRequestOptions, AuthStatus, AuthErrorReason
+from clerk_backend_api.security.types import AuthenticateRequestOptions, AuthStatus, AuthErrorReason, TokenCategory
 from clerk_backend_api.security.verifytoken import TokenVerificationError, TokenVerificationErrorReason, \
     VerifyTokenOptions
 
@@ -28,7 +28,7 @@ class MockRequest:
 
 @pytest.fixture
 def session_token():
-    return "dummy.jwt.token"
+    return jwt.encode({"sub": "user_123"}, "x" * 32, headers={"cat": TokenCategory.SESSION_TOKEN.value})
 
 @pytest.fixture
 def default_options_with_secret_key():
@@ -1107,7 +1107,7 @@ def test_rsa_jwt_key_with_secret_key_signs_in_es256_token_through_jwks(mode):
     ).decode('utf-8')
     token = jwt.encode(
         {'sub': 'user_123', 'exp': int(time.time()) + 60, 'azp': 'https://example.com'},
-        ec_key, algorithm='ES256', headers={'kid': kid},
+        ec_key, algorithm='ES256', headers={'kid': kid, 'cat': TokenCategory.SESSION_TOKEN.value},
     )
     opts = AuthenticateRequestOptions(
         # Unique so the module-level JWKS cache starts empty for this test.
@@ -1130,3 +1130,50 @@ def test_rsa_jwt_key_with_secret_key_signs_in_es256_token_through_jwks(mode):
     assert state.status == AuthStatus.SIGNED_IN
     assert state.payload is not None and state.payload['sub'] == 'user_123'
     get.assert_called_once()
+
+
+def _authenticate_with_category(mode, cat):
+    ec_key = ec.generate_private_key(ec.SECP256R1())
+    kid = 'ins_cat:ik_cat'
+    ec_jwk = json.loads(ECAlgorithm.to_jwk(ec_key.public_key()))
+    ec_jwk.update({'kid': kid, 'alg': 'ES256', 'use': 'sig'})
+    headers = {'kid': kid} if cat is None else {'kid': kid, 'cat': cat}
+    token = jwt.encode({'sub': 'user_123', 'exp': int(time.time()) + 60}, ec_key, algorithm='ES256', headers=headers)
+    opts = AuthenticateRequestOptions(secret_key=f'sk_test_{uuid.uuid4().hex}')
+    request = MockRequest(headers=make_headers(auth_token=token))
+    jwks_response = httpx.Response(200, json={'keys': [ec_jwk]})
+
+    if mode == 'sync':
+        with patch('httpx.Client.get', return_value=jwks_response) as get:
+            return authenticate_request(request, opts), get
+    with patch('httpx.AsyncClient.get', new_callable=AsyncMock, return_value=jwks_response) as get:
+        return asyncio.run(authenticate_request_async(request, opts)), get
+
+
+@pytest.mark.parametrize('mode', ['sync', 'async'])
+def test_session_token_category_signs_in(mode):
+    state, _ = _authenticate_with_category(mode, TokenCategory.SESSION_TOKEN.value)
+
+    assert state.status == AuthStatus.SIGNED_IN
+    assert state.payload is not None and state.payload['sub'] == 'user_123'
+
+
+@pytest.mark.parametrize('mode', ['sync', 'async'])
+@pytest.mark.parametrize('cat', [None, TokenCategory.JWT_TEMPLATE.value, 'cl_B7d4PD333AAA', 'cl_B7d4PD444AAA'],
+                         ids=['absent', 'jwt_template', 'm2m', 'id_token'])
+def test_non_session_token_category_is_signed_out(mode, cat):
+    state, get = _authenticate_with_category(mode, cat)
+
+    assert state.status == AuthStatus.SIGNED_OUT
+    assert state.reason == TokenVerificationErrorReason.TOKEN_INVALID
+    get.assert_not_called()
+
+
+def test_cookie_token_without_session_category_is_signed_out(default_options_with_secret_key):
+    token = jwt.encode({"sub": "user_123"}, "x" * 32, headers={"cat": TokenCategory.JWT_TEMPLATE.value})
+    request = MockRequest(headers=make_headers(cookie=f"__session={token}"))
+
+    state = authenticate_request(request, default_options_with_secret_key)
+
+    assert state.status == AuthStatus.SIGNED_OUT
+    assert state.reason == TokenVerificationErrorReason.TOKEN_INVALID
