@@ -753,8 +753,9 @@ class TestTokenCategory:
 
         assert payload['sub'] == 'user_123'
 
-    @pytest.mark.parametrize('cat', [None, 'cl_B7d4PD333AAA', 'cl_B7d4PD444AAA', 'other'],
-                             ids=['absent', 'm2m', 'id_token', 'unknown'])
+    @pytest.mark.parametrize('cat', [None, 'cl_B7d4PD333AAA', 'cl_B7d4PD444AAA', 'other', 111,
+                                     [TokenCategory.SESSION_TOKEN.value]],
+                             ids=['absent', 'm2m', 'id_token', 'unknown', 'number', 'list'])
     @pytest.mark.parametrize('pinned', [False, True], ids=['jwks', 'pem'])
     def test_other_categories_are_rejected_before_key_lookup(self, verify, jwks, cat, pinned):
         jwks.serve([_ec_jwk()])
