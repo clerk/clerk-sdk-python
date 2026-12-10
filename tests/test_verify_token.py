@@ -767,6 +767,32 @@ class TestTokenCategory:
         assert exc_info.value.reason == TokenVerificationErrorReason.TOKEN_INVALID
         assert jwks.calls == 0
 
+    @pytest.mark.parametrize('pinned', [False, True], ids=['jwks', 'pem'])
+    def test_handshake_token_is_rejected(self, verify, jwks, pinned):
+        jwks.serve([_ec_jwk()])
+        options = _options(jwt_key=_pem(_EC_KEY)) if pinned else _options()
+        token = jwt.encode({'handshake': ['__session=; Max-Age=0']}, _EC_KEY, algorithm='ES256',
+                           headers={'kid': _EC_KID, 'cat': TokenCategory.SESSION_TOKEN.value})
+
+        with pytest.raises(TokenVerificationError) as exc_info:
+            verify(token, options)
+
+        assert exc_info.value.reason == TokenVerificationErrorReason.TOKEN_INVALID
+
+    @pytest.mark.parametrize('cat', [TokenCategory.SESSION_TOKEN.value, TokenCategory.JWT_TEMPLATE.value],
+                             ids=['session', 'jwt_template'])
+    @pytest.mark.parametrize('missing', ['sub', 'exp'])
+    def test_token_without_sub_or_exp_is_rejected(self, verify, jwks, cat, missing):
+        jwks.serve([_ec_jwk()])
+        claims = {'sub': 'user_123', 'exp': int(time.time()) + 60}
+        del claims[missing]
+        token = jwt.encode(claims, _EC_KEY, algorithm='ES256', headers={'kid': _EC_KID, 'cat': cat})
+
+        with pytest.raises(TokenVerificationError) as exc_info:
+            verify(token, _options())
+
+        assert exc_info.value.reason == TokenVerificationErrorReason.TOKEN_INVALID
+
 
 class TestRsaKeySizes:
     """ Instances sign with 2048-bit RSA keys today and are moving to

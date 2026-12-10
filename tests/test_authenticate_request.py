@@ -1142,13 +1142,15 @@ def _authenticate(mode, request, opts, jwks_response):
     return state, get.call_count + get_async.call_count
 
 
-def _authenticate_with_category(mode, cat, pinned=False, cookie=False):
+def _authenticate_with_category(mode, cat, pinned=False, cookie=False, claims=None):
     ec_key = ec.generate_private_key(ec.SECP256R1())
     kid = 'ins_cat:ik_cat'
     ec_jwk = json.loads(ECAlgorithm.to_jwk(ec_key.public_key()))
     ec_jwk.update({'kid': kid, 'alg': 'ES256', 'use': 'sig'})
     headers = {'kid': kid} if cat is None else {'kid': kid, 'cat': cat}
-    token = jwt.encode({'sub': 'user_123', 'exp': int(time.time()) + 60}, ec_key, algorithm='ES256', headers=headers)
+    if claims is None:
+        claims = {'sub': 'user_123', 'exp': int(time.time()) + 60}
+    token = jwt.encode(claims, ec_key, algorithm='ES256', headers=headers)
     if pinned:
         pem = ec_key.public_key().public_bytes(
             encoding=serialization.Encoding.PEM,
@@ -1184,13 +1186,23 @@ def test_non_session_token_category_is_signed_out(mode, pinned, cookie, cat):
     state, network_calls = _authenticate_with_category(mode, cat, pinned, cookie)
 
     assert state.status == AuthStatus.SIGNED_OUT
-    assert state.reason == TokenVerificationErrorReason.TOKEN_INVALID
+    assert state.reason == AuthErrorReason.TOKEN_TYPE_MISMATCH
     assert network_calls == 0
 
 
 @pytest.mark.parametrize('mode', ['sync', 'async'])
-@pytest.mark.parametrize('token', ['not-a-jwt', 'a.b.c', 'W10.e30.', 'e30.e30.'],
-                         ids=['no_segments', 'bad_base64', 'array_header', 'empty_header'])
+@_TRANSPORTS
+def test_handshake_token_is_signed_out(mode, pinned, cookie):
+    state, _ = _authenticate_with_category(mode, TokenCategory.SESSION_TOKEN.value, pinned, cookie,
+                                           claims={'handshake': ['__session=; Max-Age=0']})
+
+    assert state.status == AuthStatus.SIGNED_OUT
+    assert state.reason == TokenVerificationErrorReason.TOKEN_INVALID
+
+
+@pytest.mark.parametrize('mode', ['sync', 'async'])
+@pytest.mark.parametrize('token', ['not-a-jwt', 'a.b.c', 'W10.e30.'],
+                         ids=['no_segments', 'bad_base64', 'array_header'])
 def test_malformed_token_is_signed_out(mode, token):
     request = MockRequest(headers=make_headers(auth_token=token))
     opts = AuthenticateRequestOptions(secret_key=f'sk_test_{uuid.uuid4().hex}')

@@ -8,7 +8,6 @@ from .machine import is_machine_token, get_token_type
 from .types import Requestish, AuthenticateRequestOptions, RequestState, AuthStatus, AuthErrorReason, TokenCategory, TokenType
 from .verifytoken import (
     TokenVerificationError,
-    TokenVerificationErrorReason,
     VerifyTokenOptions,
     verify_token,
     verify_token_async,
@@ -87,9 +86,9 @@ def _get_session_token(request: Requestish) -> Optional[str]:
     return None
 
 
-def _has_session_token_category(token: str) -> bool:
+def _is_non_session_jwt(token: str) -> bool:
     try:
-        return jwt.get_unverified_header(token).get('cat') == TokenCategory.SESSION_TOKEN.value
+        return jwt.get_unverified_header(token).get('cat') != TokenCategory.SESSION_TOKEN.value
     except jwt.InvalidTokenError:
         return False
 
@@ -161,8 +160,8 @@ def authenticate_request(request: Requestish, options: AuthenticateRequestOption
         return result
     verify_token_options = result
 
-    if token_type == TokenType.SESSION_TOKEN and not _has_session_token_category(session_token):
-        return RequestState(status=AuthStatus.SIGNED_OUT, reason=TokenVerificationErrorReason.TOKEN_INVALID)
+    if token_type == TokenType.SESSION_TOKEN and _is_non_session_jwt(session_token):
+        return RequestState(status=AuthStatus.SIGNED_OUT, reason=AuthErrorReason.TOKEN_TYPE_MISMATCH)
 
     try:
         payload = verify_token(session_token, verify_token_options)
@@ -193,8 +192,8 @@ async def authenticate_request_async(request: Requestish, options: AuthenticateR
         return result
     verify_token_options = result
 
-    if token_type == TokenType.SESSION_TOKEN and not _has_session_token_category(session_token):
-        return RequestState(status=AuthStatus.SIGNED_OUT, reason=TokenVerificationErrorReason.TOKEN_INVALID)
+    if token_type == TokenType.SESSION_TOKEN and _is_non_session_jwt(session_token):
+        return RequestState(status=AuthStatus.SIGNED_OUT, reason=AuthErrorReason.TOKEN_TYPE_MISMATCH)
 
     try:
         payload = await verify_token_async(session_token, verify_token_options)

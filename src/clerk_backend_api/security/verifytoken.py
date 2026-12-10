@@ -219,7 +219,7 @@ def _decode_token(token: str, key: _VerificationKey, options: VerifyTokenOptions
         key.public_key,
         algorithms=[alg],
         audience=options.audience,
-        options={'verify_iss': False},
+        options={'verify_iss': False, 'require': ['exp', 'sub']},
         leeway=timedelta(milliseconds=float(options.clock_skew_in_ms))
     )
 

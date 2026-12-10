@@ -154,6 +154,11 @@ class AuthErrorReason(Enum):
         'The provided token type is not supported. Expected one of: session_token, machine_token, oauth_token, or api_key.'
     )
 
+    TOKEN_TYPE_MISMATCH = (
+        'token-type-mismatch',
+        'The token is not a session token. Verify JWT template tokens with verify_token instead.'
+    )
+
 
 class AuthStatus(Enum):
     SIGNED_IN = 'signed-in'
