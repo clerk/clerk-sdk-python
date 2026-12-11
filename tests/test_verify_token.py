@@ -593,7 +593,7 @@ def _handmade_token(alg, kid, hmac_secret=None):
         return base64.urlsafe_b64encode(json.dumps(data).encode('utf-8')).rstrip(b'=')
 
     header = {'alg': alg, 'typ': 'JWT', 'kid': kid, 'cat': TokenCategory.SESSION_TOKEN.value}
-    signing_input = segment(header) + b'.' + segment({'sub': 'user_123'})
+    signing_input = segment(header) + b'.' + segment({'sub': 'user_123', 'exp': int(time.time()) + 60})
     signature = b''
     if hmac_secret is not None:
         signature = base64.urlsafe_b64encode(hmac.new(hmac_secret, signing_input, hashlib.sha256).digest()).rstrip(b'=')

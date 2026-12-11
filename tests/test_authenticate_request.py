@@ -1143,7 +1143,7 @@ def _authenticate(mode, request, opts, jwks_response):
 
 
 def _authenticate_with_category(mode, cat, pinned=False, cookie=False, claims=None):
-    ec_key = ec.generate_private_key(ec.SECP256R1())
+    ec_key = ec.derive_private_key(1, ec.SECP256R1())
     kid = 'ins_cat:ik_cat'
     ec_jwk = json.loads(ECAlgorithm.to_jwk(ec_key.public_key()))
     ec_jwk.update({'kid': kid, 'alg': 'ES256', 'use': 'sig'})
