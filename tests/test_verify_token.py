@@ -24,7 +24,7 @@ from clerk_backend_api.security.verifytoken import (
     _get_remote_jwt_key,
     _get_remote_jwt_key_async,
 )
-from clerk_backend_api.security.types import TokenVerificationError, TokenVerificationErrorReason, VerifyTokenOptions, TokenType
+from clerk_backend_api.security.types import TokenCategory, TokenVerificationError, TokenVerificationErrorReason, VerifyTokenOptions, TokenType
 
 from .conftest import has_env_vars
 
@@ -49,7 +49,7 @@ class TestJwtVerification:
     def test_verify_token_public_key_invalid_kid(self, vt_options):
 
         vt_options.jwt_key = None
-        dummy_token = jwt.encode({}, "dummy_secret")
+        dummy_token = jwt.encode({}, "dummy_secret", headers={'cat': TokenCategory.SESSION_TOKEN.value})
 
         with pytest.raises(TokenVerificationError) as exc_info:
             verify_token(dummy_token, vt_options)
@@ -155,7 +155,7 @@ class TestJwtVerificationAsync:
     async def test_verify_token_public_key_invalid_kid(self, vt_options):
 
         vt_options.jwt_key = None
-        dummy_token = jwt.encode({}, "dummy_secret")
+        dummy_token = jwt.encode({}, "dummy_secret", headers={'cat': TokenCategory.SESSION_TOKEN.value})
 
         with pytest.raises(TokenVerificationError) as exc_info:
             await verify_token_async(dummy_token, vt_options)
@@ -579,9 +579,10 @@ def _pem(private_key):
     ).decode('utf-8')
 
 
-def _token(private_key, alg, kid, **claims):
+def _token(private_key, alg, kid, cat=TokenCategory.SESSION_TOKEN.value, **claims):
     payload = {'sub': 'user_123', 'exp': int(time.time()) + 60, **claims}
-    return jwt.encode(payload, private_key, algorithm=alg, headers={'kid': kid})
+    headers = {'kid': kid} if cat is None else {'kid': kid, 'cat': cat}
+    return jwt.encode(payload, private_key, algorithm=alg, headers=headers)
 
 
 def _handmade_token(alg, kid, hmac_secret=None):
@@ -591,7 +592,8 @@ def _handmade_token(alg, kid, hmac_secret=None):
     def segment(data):
         return base64.urlsafe_b64encode(json.dumps(data).encode('utf-8')).rstrip(b'=')
 
-    signing_input = segment({'alg': alg, 'typ': 'JWT', 'kid': kid}) + b'.' + segment({'sub': 'user_123'})
+    header = {'alg': alg, 'typ': 'JWT', 'kid': kid, 'cat': TokenCategory.SESSION_TOKEN.value}
+    signing_input = segment(header) + b'.' + segment({'sub': 'user_123', 'exp': int(time.time()) + 60})
     signature = b''
     if hmac_secret is not None:
         signature = base64.urlsafe_b64encode(hmac.new(hmac_secret, signing_input, hashlib.sha256).digest()).rstrip(b'=')
@@ -738,6 +740,58 @@ class TestSessionTokenAlgorithms:
         payload = verify(_token(_EC_KEY, 'ES256', _EC_KID), _options())
 
         assert payload['sub'] == 'user_123'
+
+
+class TestTokenCategory:
+
+    @pytest.mark.parametrize('cat', [TokenCategory.SESSION_TOKEN.value, TokenCategory.JWT_TEMPLATE.value],
+                             ids=['session', 'jwt_template'])
+    def test_session_and_template_categories_verify(self, verify, jwks, cat):
+        jwks.serve([_ec_jwk()])
+
+        payload = verify(_token(_EC_KEY, 'ES256', _EC_KID, cat=cat), _options())
+
+        assert payload['sub'] == 'user_123'
+
+    @pytest.mark.parametrize('cat', [None, 'cl_B7d4PD333AAA', 'cl_B7d4PD444AAA', 'other', 111,
+                                     [TokenCategory.SESSION_TOKEN.value]],
+                             ids=['absent', 'm2m', 'id_token', 'unknown', 'number', 'list'])
+    @pytest.mark.parametrize('pinned', [False, True], ids=['jwks', 'pem'])
+    def test_other_categories_are_rejected_before_key_lookup(self, verify, jwks, cat, pinned):
+        jwks.serve([_ec_jwk()])
+        options = _options(jwt_key=_pem(_EC_KEY)) if pinned else _options()
+
+        with pytest.raises(TokenVerificationError) as exc_info:
+            verify(_token(_EC_KEY, 'ES256', _EC_KID, cat=cat), options)
+
+        assert exc_info.value.reason == TokenVerificationErrorReason.TOKEN_INVALID
+        assert jwks.calls == 0
+
+    @pytest.mark.parametrize('pinned', [False, True], ids=['jwks', 'pem'])
+    def test_handshake_token_is_rejected(self, verify, jwks, pinned):
+        jwks.serve([_ec_jwk()])
+        options = _options(jwt_key=_pem(_EC_KEY)) if pinned else _options()
+        token = jwt.encode({'handshake': ['__session=; Max-Age=0']}, _EC_KEY, algorithm='ES256',
+                           headers={'kid': _EC_KID, 'cat': TokenCategory.SESSION_TOKEN.value})
+
+        with pytest.raises(TokenVerificationError) as exc_info:
+            verify(token, options)
+
+        assert exc_info.value.reason == TokenVerificationErrorReason.TOKEN_INVALID
+
+    @pytest.mark.parametrize('cat', [TokenCategory.SESSION_TOKEN.value, TokenCategory.JWT_TEMPLATE.value],
+                             ids=['session', 'jwt_template'])
+    @pytest.mark.parametrize('missing', ['sub', 'exp'])
+    def test_token_without_sub_or_exp_is_rejected(self, verify, jwks, cat, missing):
+        jwks.serve([_ec_jwk()])
+        claims = {'sub': 'user_123', 'exp': int(time.time()) + 60}
+        del claims[missing]
+        token = jwt.encode(claims, _EC_KEY, algorithm='ES256', headers={'kid': _EC_KID, 'cat': cat})
+
+        with pytest.raises(TokenVerificationError) as exc_info:
+            verify(token, _options())
+
+        assert exc_info.value.reason == TokenVerificationErrorReason.TOKEN_INVALID
 
 
 class TestRsaKeySizes:

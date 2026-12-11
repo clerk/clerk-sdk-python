@@ -89,6 +89,10 @@ class TokenPrefix(Enum):
     MACHINE_TOKEN_PREFIX = 'm2m_'
     MACHINE_TOKEN_PREFIX_V2 = 'mt_'
 
+class TokenCategory(Enum):
+    SESSION_TOKEN = 'cl_B7d4PD111AAA'
+    JWT_TEMPLATE = 'cl_B7d4PD222AAA'
+
 
 class TokenVerificationError(Exception):
     """Exception raised when token verification fails"""
@@ -148,6 +152,11 @@ class AuthErrorReason(Enum):
     TOKEN_TYPE_NOT_SUPPORTED = (
         'token-type-not-supported',
         'The provided token type is not supported. Expected one of: session_token, machine_token, oauth_token, or api_key.'
+    )
+
+    TOKEN_TYPE_MISMATCH = (
+        'token-type-mismatch',
+        'The token is not a session token. Verify JWT template tokens with verify_token instead.'
     )
 
 

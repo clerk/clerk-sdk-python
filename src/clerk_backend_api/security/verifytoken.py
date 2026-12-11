@@ -17,7 +17,7 @@ from jwt.algorithms import ECAlgorithm, RSAAlgorithm
 
 from .cache import Cache
 from .machine import get_token_type
-from .types import TokenType, VerifyTokenOptions, TokenVerificationError, TokenVerificationErrorReason
+from .types import TokenCategory, TokenType, VerifyTokenOptions, TokenVerificationError, TokenVerificationErrorReason
 
 logger = logging.getLogger(__name__)
 
@@ -177,6 +177,14 @@ def _token_header(token: str) -> Dict[str, Any]:
         raise TokenVerificationError(TokenVerificationErrorReason.TOKEN_INVALID) from e
 
 
+_VERIFIABLE_TOKEN_CATEGORIES = (TokenCategory.SESSION_TOKEN.value, TokenCategory.JWT_TEMPLATE.value)
+
+
+def _require_token_category(token: str) -> None:
+    if _token_header(token).get('cat') not in _VERIFIABLE_TOKEN_CATEGORIES:
+        raise TokenVerificationError(TokenVerificationErrorReason.TOKEN_INVALID)
+
+
 verification_apis = {
     TokenType.MACHINE_TOKEN : '/m2m_tokens/verify',
     TokenType.MACHINE_TOKEN_V2 : '/m2m_tokens/verify',
@@ -211,7 +219,7 @@ def _decode_token(token: str, key: _VerificationKey, options: VerifyTokenOptions
         key.public_key,
         algorithms=[alg],
         audience=options.audience,
-        options={'verify_iss': False},
+        options={'verify_iss': False, 'require': ['exp', 'sub']},
         leeway=timedelta(milliseconds=float(options.clock_skew_in_ms))
     )
 
@@ -282,6 +290,8 @@ def _verify_session_token(token: str, options: VerifyTokenOptions) -> Dict[str, 
         """
     if options.jwt_key is None and options.secret_key is None:
         raise TokenVerificationError(TokenVerificationErrorReason.SECRET_KEY_MISSING)
+
+    _require_token_category(token)
 
     try:
         key = _get_pinned_key(token, options.jwt_key, options) if options.jwt_key is not None else None
@@ -421,6 +431,8 @@ async def _verify_session_token_async(token: str, options: VerifyTokenOptions) -
     """ Async variant of _verify_session_token. """
     if options.jwt_key is None and options.secret_key is None:
         raise TokenVerificationError(TokenVerificationErrorReason.SECRET_KEY_MISSING)
+
+    _require_token_category(token)
 
     try:
         key = _get_pinned_key(token, options.jwt_key, options) if options.jwt_key is not None else None

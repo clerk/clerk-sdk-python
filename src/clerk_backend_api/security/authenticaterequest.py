@@ -2,8 +2,10 @@ import re
 from http.cookies import SimpleCookie
 from typing import Any, Dict, List, Optional
 
+import jwt
+
 from .machine import is_machine_token, get_token_type
-from .types import Requestish, AuthenticateRequestOptions, RequestState, AuthStatus, AuthErrorReason
+from .types import Requestish, AuthenticateRequestOptions, RequestState, AuthStatus, AuthErrorReason, TokenCategory, TokenType
 from .verifytoken import (
     TokenVerificationError,
     VerifyTokenOptions,
@@ -84,6 +86,13 @@ def _get_session_token(request: Requestish) -> Optional[str]:
     return None
 
 
+def _is_non_session_jwt(token: str) -> bool:
+    try:
+        return jwt.get_unverified_header(token).get('cat') != TokenCategory.SESSION_TOKEN.value
+    except jwt.InvalidTokenError:
+        return False
+
+
 def _build_verify_token_options(options: AuthenticateRequestOptions, session_token: str):
     """Build VerifyTokenOptions from AuthenticateRequestOptions.
 
@@ -151,6 +160,9 @@ def authenticate_request(request: Requestish, options: AuthenticateRequestOption
         return result
     verify_token_options = result
 
+    if token_type == TokenType.SESSION_TOKEN and _is_non_session_jwt(session_token):
+        return RequestState(status=AuthStatus.SIGNED_OUT, reason=AuthErrorReason.TOKEN_TYPE_MISMATCH)
+
     try:
         payload = verify_token(session_token, verify_token_options)
         _process_payload(payload)
@@ -179,6 +191,9 @@ async def authenticate_request_async(request: Requestish, options: AuthenticateR
     if isinstance(result, RequestState):
         return result
     verify_token_options = result
+
+    if token_type == TokenType.SESSION_TOKEN and _is_non_session_jwt(session_token):
+        return RequestState(status=AuthStatus.SIGNED_OUT, reason=AuthErrorReason.TOKEN_TYPE_MISMATCH)
 
     try:
         payload = await verify_token_async(session_token, verify_token_options)
