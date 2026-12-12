@@ -36,6 +36,12 @@ class ListOAuthApplicationsRequestTypedDict(TypedDict):
     r"""Returns OAuth applications with names that match the given query, via case-insensitive partial match.
     Also returns the OAuth application whose `client_id` is exactly the given query, which is useful for
     resolving a `client_id` to the OAuth application `id` required by the read, update and delete endpoints.
+    To look up a client by its Client ID Metadata Document URL, also set `client_id_metadata_document=true`.
+    """
+    client_id_metadata_document: NotRequired[bool]
+    r"""Set to `true` to list only the clients identified by a Client ID Metadata Document (CIMD), both
+    pre-registered and implicitly provisioned. When omitted or `false`, only regular OAuth applications are
+    returned.
     """
 
 
@@ -76,6 +82,16 @@ class ListOAuthApplicationsRequest(BaseModel):
     r"""Returns OAuth applications with names that match the given query, via case-insensitive partial match.
     Also returns the OAuth application whose `client_id` is exactly the given query, which is useful for
     resolving a `client_id` to the OAuth application `id` required by the read, update and delete endpoints.
+    To look up a client by its Client ID Metadata Document URL, also set `client_id_metadata_document=true`.
+    """
+
+    client_id_metadata_document: Annotated[
+        Optional[bool],
+        FieldMetadata(query=QueryParamMetadata(style="form", explode=True)),
+    ] = False
+    r"""Set to `true` to list only the clients identified by a Client ID Metadata Document (CIMD), both
+    pre-registered and implicitly provisioned. When omitted or `false`, only regular OAuth applications are
+    returned.
     """
 
     @model_serializer(mode="wrap")
@@ -83,7 +99,9 @@ class ListOAuthApplicationsRequest(BaseModel):
         return serialize_with_info(self.serialize_model, handler, info)
 
     def serialize_model(self, handler):
-        optional_fields = set(["limit", "offset", "order_by", "name_query"])
+        optional_fields = set(
+            ["limit", "offset", "order_by", "name_query", "client_id_metadata_document"]
+        )
         exclude_none = current_exclude_none()
         skip_filtered = exclude_none is False or current_filtered_dump()
         serialized = handler(self)
