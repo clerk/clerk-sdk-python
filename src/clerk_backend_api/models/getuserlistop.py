@@ -194,6 +194,10 @@ class GetUserListRequestTypedDict(TypedDict):
     yet be reflected in which users are returned or in their order. To read a user right after
     writing it, fetch it by ID.
     """
+    include_directory_data: NotRequired[bool]
+    r"""When `true`, each user includes `directories`, their Directory Sync links and the groups they
+    belong to in each directory.
+    """
     limit: NotRequired[int]
     r"""Applies a limit to the number of results returned.
     Can be used for paginating the results together with `offset`.
@@ -491,6 +495,14 @@ class GetUserListRequest(BaseModel):
     writing it, fetch it by ID.
     """
 
+    include_directory_data: Annotated[
+        Optional[bool],
+        FieldMetadata(query=QueryParamMetadata(style="form", explode=True)),
+    ] = None
+    r"""When `true`, each user includes `directories`, their Directory Sync links and the groups they
+    belong to in each directory.
+    """
+
     limit: Annotated[
         Optional[int],
         FieldMetadata(query=QueryParamMetadata(style="form", explode=True)),
@@ -617,6 +629,7 @@ class GetUserListRequest(BaseModel):
                 "provider",
                 "provider_user_id",
                 "metadata",
+                "include_directory_data",
                 "limit",
                 "offset",
                 "starting_after",

@@ -315,7 +315,7 @@ class ExternalAccountWithVerificationTypedDict(TypedDict):
 
     """
     updated_at: int
-    r"""Unix timestamp of creation
+    r"""Unix timestamp of last update.
 
     """
     verification: Nullable[ExternalAccountWithVerificationVerificationTypedDict]
@@ -365,7 +365,7 @@ class ExternalAccountWithVerification(BaseModel):
     """
 
     updated_at: int
-    r"""Unix timestamp of creation
+    r"""Unix timestamp of last update.
 
     """
 
