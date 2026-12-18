@@ -346,6 +346,8 @@ class UserTypedDict(TypedDict):
     """
     bypass_client_trust: NotRequired[bool]
     r"""When set to `true`, the user will bypass Device Trust checks during sign-in."""
+    app_review_account: NotRequired[bool]
+    r"""When set to `true`, the user can sign in with a password on an instance with the Native API on, even when password sign-in is off, and skips Device Trust checks. It is the account you give App Store and Google Play reviewers."""
     directories: NotRequired[List[SCIMUserMetadataTypedDict]]
     r"""All loaded directory links. Omitted when links were not loaded; an empty array means the user has no directory links.
 
@@ -506,6 +508,9 @@ class User(BaseModel):
     bypass_client_trust: Optional[bool] = False
     r"""When set to `true`, the user will bypass Device Trust checks during sign-in."""
 
+    app_review_account: Optional[bool] = False
+    r"""When set to `true`, the user can sign in with a password on an instance with the Native API on, even when password sign-in is off, and skips Device Trust checks. It is the account you give App Store and Google Play reviewers."""
+
     directories: Optional[List[SCIMUserMetadata]] = None
     r"""All loaded directory links. Omitted when links were not loaded; an empty array means the user has no directory links.
 
@@ -545,6 +550,7 @@ class User(BaseModel):
                 "deprovisioned",
                 "create_organizations_limit",
                 "bypass_client_trust",
+                "app_review_account",
                 "directories",
                 "directory",
                 "scim",

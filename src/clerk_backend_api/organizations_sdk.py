@@ -1064,7 +1064,7 @@ class OrganizationsSDK(BaseSDK):
         response_data: Any = None
         if utils.match_response(http_res, "200", "application/json"):
             return unmarshal_json_response(models.DeletedObject, http_res)
-        if utils.match_response(http_res, "404", "application/json"):
+        if utils.match_response(http_res, ["404", "409"], "application/json"):
             response_data = unmarshal_json_response(models.ClerkErrorsData, http_res)
             raise models.ClerkErrors(response_data, http_res)
         if utils.match_response(http_res, "4XX", "*"):
@@ -1161,7 +1161,7 @@ class OrganizationsSDK(BaseSDK):
         response_data: Any = None
         if utils.match_response(http_res, "200", "application/json"):
             return unmarshal_json_response(models.DeletedObject, http_res)
-        if utils.match_response(http_res, "404", "application/json"):
+        if utils.match_response(http_res, ["404", "409"], "application/json"):
             response_data = unmarshal_json_response(models.ClerkErrorsData, http_res)
             raise models.ClerkErrors(response_data, http_res)
         if utils.match_response(http_res, "4XX", "*"):

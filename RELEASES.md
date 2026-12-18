@@ -679,3 +679,13 @@ Based on:
 - [python v7.2.0] .
 ### Releases
 - [PyPI v7.2.0] https://pypi.org/project/clerk-backend-api/7.2.0 - .
+
+## 2026-12-18 17:42:38
+### Changes
+Based on:
+- OpenAPI Doc  
+- Speakeasy CLI 1.814.6 (2.973.6) https://github.com/speakeasy-api/speakeasy
+### Generated
+- [python v7.3.0] .
+### Releases
+- [PyPI v7.3.0] https://pypi.org/project/clerk-backend-api/7.3.0 - .

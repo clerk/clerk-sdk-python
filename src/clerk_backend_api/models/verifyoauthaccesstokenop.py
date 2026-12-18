@@ -228,6 +228,17 @@ class Act(BaseModel):
         return m
 
 
+class GrantedOrgsTypedDict(TypedDict):
+    id: str
+    name: str
+
+
+class GrantedOrgs(BaseModel):
+    id: str
+
+    name: str
+
+
 class ResponseBody1TypedDict(TypedDict):
     object: ResponseBodyObject
     id: str
@@ -244,6 +255,10 @@ class ResponseBody1TypedDict(TypedDict):
     r"""The audiences of the access token. Omitted when no audience is set."""
     act: NotRequired[ActTypedDict]
     r"""The actor chain of an access token issued by an OAuth 2.0 Token Exchange (RFC 8693 section 4.1). Omitted for other access tokens."""
+    org_id: NotRequired[str]
+    r"""The default organization of the grant. Omitted when the grant has none."""
+    granted_orgs: NotRequired[List[GrantedOrgsTypedDict]]
+    r"""The organizations the user granted in one consent, default first. Present only when two or more were granted."""
 
 
 class ResponseBody1(BaseModel):
@@ -275,12 +290,18 @@ class ResponseBody1(BaseModel):
     act: Optional[Act] = None
     r"""The actor chain of an access token issued by an OAuth 2.0 Token Exchange (RFC 8693 section 4.1). Omitted for other access tokens."""
 
+    org_id: Optional[str] = None
+    r"""The default organization of the grant. Omitted when the grant has none."""
+
+    granted_orgs: Optional[List[GrantedOrgs]] = None
+    r"""The organizations the user granted in one consent, default first. Present only when two or more were granted."""
+
     @model_serializer(mode="wrap")
     def _serialize_model_with_info(self, handler, info):
         return serialize_with_info(self.serialize_model, handler, info)
 
     def serialize_model(self, handler):
-        optional_fields = set(["aud", "act"])
+        optional_fields = set(["aud", "act", "org_id", "granted_orgs"])
         nullable_fields = set(["revocation_reason", "expiration"])
         exclude_none = current_exclude_none()
         skip_filtered = exclude_none is False or current_filtered_dump()
