@@ -18,9 +18,17 @@ from typing_extensions import Annotated, NotRequired, TypedDict
 
 
 class CreateOAuthApplicationRequestBodyTypedDict(TypedDict):
-    name: str
+    name: NotRequired[str]
     r"""The name of the new OAuth application.
+    Required, unless `client_id_metadata_document_url` is set: the name then defaults to the metadata
+    document's `client_name`, or to the URL's host.
     Max length: 256
+    """
+    client_id_metadata_document_url: NotRequired[str]
+    r"""The HTTPS URL of a Client ID Metadata Document (CIMD), at most 512 bytes, with a path and without
+    credentials or a fragment. Pre-registers the client the document describes, using the URL as its
+    `client_id`. Only `name` and `scopes` change the client. Other fields are rejected when they ask
+    for something a CIMD client can't have, such as redirect URIs or `consent_screen_enabled: false`.
     """
     redirect_uris: NotRequired[Nullable[List[str]]]
     r"""An array of redirect URIs of the new OAuth application"""
@@ -45,9 +53,18 @@ class CreateOAuthApplicationRequestBodyTypedDict(TypedDict):
 
 
 class CreateOAuthApplicationRequestBody(BaseModel):
-    name: str
+    name: Optional[str] = None
     r"""The name of the new OAuth application.
+    Required, unless `client_id_metadata_document_url` is set: the name then defaults to the metadata
+    document's `client_name`, or to the URL's host.
     Max length: 256
+    """
+
+    client_id_metadata_document_url: Optional[str] = None
+    r"""The HTTPS URL of a Client ID Metadata Document (CIMD), at most 512 bytes, with a path and without
+    credentials or a fragment. Pre-registers the client the document describes, using the URL as its
+    `client_id`. Only `name` and `scopes` change the client. Other fields are rejected when they ask
+    for something a CIMD client can't have, such as redirect URIs or `consent_screen_enabled: false`.
     """
 
     redirect_uris: OptionalNullable[List[str]] = UNSET
@@ -92,6 +109,8 @@ class CreateOAuthApplicationRequestBody(BaseModel):
     def serialize_model(self, handler):
         optional_fields = set(
             [
+                "name",
+                "client_id_metadata_document_url",
                 "redirect_uris",
                 "callback_url",
                 "scopes",

@@ -271,7 +271,7 @@ with Clerk(
 
 | Error Type         | Status Code        | Content Type       |
 | ------------------ | ------------------ | ------------------ |
-| models.ClerkErrors | 404                | application/json   |
+| models.ClerkErrors | 404, 409           | application/json   |
 | models.SDKError    | 4XX, 5XX           | \*/\*              |
 
 ## merge_metadata

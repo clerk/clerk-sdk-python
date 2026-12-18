@@ -16,6 +16,7 @@ class OauthApplicationsSDK(BaseSDK):
         offset: Optional[int] = 0,
         order_by: Optional[str] = "+created_at",
         name_query: Optional[str] = None,
+        client_id_metadata_document: Optional[bool] = False,
         retries: OptionalNullable[utils.RetryConfig] = UNSET,
         server_url: Optional[str] = None,
         timeout_ms: Optional[int] = None,
@@ -42,6 +43,10 @@ class OauthApplicationsSDK(BaseSDK):
         :param name_query: Returns OAuth applications with names that match the given query, via case-insensitive partial match.
             Also returns the OAuth application whose `client_id` is exactly the given query, which is useful for
             resolving a `client_id` to the OAuth application `id` required by the read, update and delete endpoints.
+            To look up a client by its Client ID Metadata Document URL, also set `client_id_metadata_document=true`.
+        :param client_id_metadata_document: Set to `true` to list only the clients identified by a Client ID Metadata Document (CIMD), both
+            pre-registered and implicitly provisioned. When omitted or `false`, only regular OAuth applications are
+            returned.
         :param retries: Override the default retry configuration for this method
         :param server_url: Override the default server URL for this method
         :param timeout_ms: Override the default request timeout configuration for this method in milliseconds
@@ -62,6 +67,7 @@ class OauthApplicationsSDK(BaseSDK):
             offset=offset,
             order_by=order_by,
             name_query=name_query,
+            client_id_metadata_document=client_id_metadata_document,
         )
 
         req = self._build_request(
@@ -130,6 +136,7 @@ class OauthApplicationsSDK(BaseSDK):
         offset: Optional[int] = 0,
         order_by: Optional[str] = "+created_at",
         name_query: Optional[str] = None,
+        client_id_metadata_document: Optional[bool] = False,
         retries: OptionalNullable[utils.RetryConfig] = UNSET,
         server_url: Optional[str] = None,
         timeout_ms: Optional[int] = None,
@@ -156,6 +163,10 @@ class OauthApplicationsSDK(BaseSDK):
         :param name_query: Returns OAuth applications with names that match the given query, via case-insensitive partial match.
             Also returns the OAuth application whose `client_id` is exactly the given query, which is useful for
             resolving a `client_id` to the OAuth application `id` required by the read, update and delete endpoints.
+            To look up a client by its Client ID Metadata Document URL, also set `client_id_metadata_document=true`.
+        :param client_id_metadata_document: Set to `true` to list only the clients identified by a Client ID Metadata Document (CIMD), both
+            pre-registered and implicitly provisioned. When omitted or `false`, only regular OAuth applications are
+            returned.
         :param retries: Override the default retry configuration for this method
         :param server_url: Override the default server URL for this method
         :param timeout_ms: Override the default request timeout configuration for this method in milliseconds
@@ -176,6 +187,7 @@ class OauthApplicationsSDK(BaseSDK):
             offset=offset,
             order_by=order_by,
             name_query=name_query,
+            client_id_metadata_document=client_id_metadata_document,
         )
 
         req = self._build_request_async(
@@ -256,6 +268,16 @@ class OauthApplicationsSDK(BaseSDK):
         Creates a new OAuth application with the given name and callback URL for an instance.
         The callback URL must be a valid URL.
         All URL schemes are allowed such as `http://`, `https://`, `myapp://`, etc...
+
+        To pre-register a client identified by a Client ID Metadata Document (CIMD), set
+        `client_id_metadata_document_url` instead. This requires the new OAuth provider. Only `name` and `scopes` may
+        change it: the metadata document defines the redirect URIs, and Clerk makes the client public with the consent
+        screen and PKCE, without device authorization or token exchange. A request that asks for anything else, such as
+        redirect URIs or `consent_screen_enabled: false`, is rejected. When the instance
+        already has an implicitly provisioned client for the URL, that client becomes pre-registered and keeps its
+        stored metadata, and its existing scopes unless `scopes` is non-empty. For a new client, the metadata document is fetched before the response is returned. If the
+        fetch fails, the client is still registered and `client_id_metadata_document_details.metadata_status` is
+        `error`. CIMD clients are public and never have a client secret.
 
         :param request: The request object to send.
         :param retries: Override the default retry configuration for this method
@@ -364,6 +386,16 @@ class OauthApplicationsSDK(BaseSDK):
         Creates a new OAuth application with the given name and callback URL for an instance.
         The callback URL must be a valid URL.
         All URL schemes are allowed such as `http://`, `https://`, `myapp://`, etc...
+
+        To pre-register a client identified by a Client ID Metadata Document (CIMD), set
+        `client_id_metadata_document_url` instead. This requires the new OAuth provider. Only `name` and `scopes` may
+        change it: the metadata document defines the redirect URIs, and Clerk makes the client public with the consent
+        screen and PKCE, without device authorization or token exchange. A request that asks for anything else, such as
+        redirect URIs or `consent_screen_enabled: false`, is rejected. When the instance
+        already has an implicitly provisioned client for the URL, that client becomes pre-registered and keeps its
+        stored metadata, and its existing scopes unless `scopes` is non-empty. For a new client, the metadata document is fetched before the response is returned. If the
+        fetch fails, the client is still registered and `client_id_metadata_document_details.metadata_status` is
+        `error`. CIMD clients are public and never have a client secret.
 
         :param request: The request object to send.
         :param retries: Override the default retry configuration for this method
@@ -659,14 +691,19 @@ class OauthApplicationsSDK(BaseSDK):
     ) -> models.OAuthApplication:
         r"""Update an OAuth application
 
-        Updates an existing OAuth application
+        Updates an existing OAuth application.
+
+        For a client identified by a Client ID Metadata Document (`client_id_metadata_document` is true), only
+        `name` and `scopes` can be updated. Its metadata document and Clerk define the other values, and a request
+        that would change one of them is rejected. An empty `scopes`
+        value resets the client to the instance's default scopes.
 
         :param oauth_application_id: The ID of the OAuth application to update
         :param name: The new name of the OAuth application.
             Max length: 256
         :param redirect_uris: An array of redirect URIs of the new OAuth application
         :param callback_url: The new callback URL of the OAuth application
-        :param scopes: Replace the application's complete built-in and custom scope ceiling. Provide scope keys as a space-delimited string. Custom keys must exist in the instance OAuth scope catalog. Required built-in scopes, such as `offline_access`, must be included in the replacement set, otherwise the request is rejected. Omit this field to leave all scope assignments unchanged.
+        :param scopes: Replace the application's complete built-in and custom scope ceiling. Provide scope keys as a space-delimited string. Custom keys must exist in the instance OAuth scope catalog. For applications on the new OAuth provider, Clerk adds required built-in scopes, such as `offline_access`, when they are missing. Omit this field to leave all scope assignments unchanged.
         :param consent_screen_enabled: True to enable a consent screen to display in the authentication flow. This cannot be disabled for dynamically registered OAuth Applications.
         :param pkce_required: True to require the Proof Key of Code Exchange (PKCE) flow.
         :param audience_uri: An absolute resource URI for a confidential application (RFC 8707 section 2). Registers a resource with no accepted scopes, or adopts an unowned resource with confirmation. Every claimed URI remains permanently reserved to this app, including retirement and deletion, and counts toward the instance resource quota. Changing it stops new exchanges from the old audience immediately. Already-issued tokens retain their lifetime. Clearing requires exchange disabled in an earlier update.
@@ -798,14 +835,19 @@ class OauthApplicationsSDK(BaseSDK):
     ) -> models.OAuthApplication:
         r"""Update an OAuth application
 
-        Updates an existing OAuth application
+        Updates an existing OAuth application.
+
+        For a client identified by a Client ID Metadata Document (`client_id_metadata_document` is true), only
+        `name` and `scopes` can be updated. Its metadata document and Clerk define the other values, and a request
+        that would change one of them is rejected. An empty `scopes`
+        value resets the client to the instance's default scopes.
 
         :param oauth_application_id: The ID of the OAuth application to update
         :param name: The new name of the OAuth application.
             Max length: 256
         :param redirect_uris: An array of redirect URIs of the new OAuth application
         :param callback_url: The new callback URL of the OAuth application
-        :param scopes: Replace the application's complete built-in and custom scope ceiling. Provide scope keys as a space-delimited string. Custom keys must exist in the instance OAuth scope catalog. Required built-in scopes, such as `offline_access`, must be included in the replacement set, otherwise the request is rejected. Omit this field to leave all scope assignments unchanged.
+        :param scopes: Replace the application's complete built-in and custom scope ceiling. Provide scope keys as a space-delimited string. Custom keys must exist in the instance OAuth scope catalog. For applications on the new OAuth provider, Clerk adds required built-in scopes, such as `offline_access`, when they are missing. Omit this field to leave all scope assignments unchanged.
         :param consent_screen_enabled: True to enable a consent screen to display in the authentication flow. This cannot be disabled for dynamically registered OAuth Applications.
         :param pkce_required: True to require the Proof Key of Code Exchange (PKCE) flow.
         :param audience_uri: An absolute resource URI for a confidential application (RFC 8707 section 2). Registers a resource with no accepted scopes, or adopts an unowned resource with confirmation. Every claimed URI remains permanently reserved to this app, including retirement and deletion, and counts toward the instance resource quota. Changing it stops new exchanges from the old audience immediately. Already-issued tokens retain their lifetime. Clearing requires exchange disabled in an earlier update.
@@ -929,6 +971,10 @@ class OauthApplicationsSDK(BaseSDK):
         Deletes the given OAuth application.
         This is not reversible.
 
+        Deleting a client identified by a Client ID Metadata Document removes it from the instance's pre-registered
+        clients and revokes its tokens. Unless the instance only allows pre-registered clients, the client's next
+        OAuth flow provisions it again as an implicitly allowed client.
+
         :param oauth_application_id: The ID of the OAuth application to delete
         :param retries: Override the default retry configuration for this method
         :param server_url: Override the default server URL for this method
@@ -1021,6 +1067,10 @@ class OauthApplicationsSDK(BaseSDK):
 
         Deletes the given OAuth application.
         This is not reversible.
+
+        Deleting a client identified by a Client ID Metadata Document removes it from the instance's pre-registered
+        clients and revokes its tokens. Unless the instance only allows pre-registered clients, the client's next
+        OAuth flow provisions it again as an implicitly allowed client.
 
         :param oauth_application_id: The ID of the OAuth application to delete
         :param retries: Override the default retry configuration for this method
@@ -1121,6 +1171,8 @@ class OauthApplicationsSDK(BaseSDK):
         This endpoint uses the `multipart/form-data` request content type and accepts a file of image type.
         The file size cannot exceed 10MB.
         Only the following file content types are supported: `image/jpeg`, `image/png`, `image/gif`, `image/webp`.
+        Clients identified by a Client ID Metadata Document don't support custom logos. Their `client_image_url` is
+        the logo Clerk imports from the metadata document's `logo_uri`.
 
         :param oauth_application_id: The ID of the OAuth application for which to upload a logo
         :param file:
@@ -1205,7 +1257,7 @@ class OauthApplicationsSDK(BaseSDK):
         if utils.match_response(http_res, "200", "application/json"):
             return unmarshal_json_response(models.OAuthApplication, http_res)
         if utils.match_response(
-            http_res, ["400", "403", "404", "413"], "application/json"
+            http_res, ["400", "403", "404", "413", "422"], "application/json"
         ):
             response_data = unmarshal_json_response(models.ClerkErrorsData, http_res)
             raise models.ClerkErrors(response_data, http_res)
@@ -1238,6 +1290,8 @@ class OauthApplicationsSDK(BaseSDK):
         This endpoint uses the `multipart/form-data` request content type and accepts a file of image type.
         The file size cannot exceed 10MB.
         Only the following file content types are supported: `image/jpeg`, `image/png`, `image/gif`, `image/webp`.
+        Clients identified by a Client ID Metadata Document don't support custom logos. Their `client_image_url` is
+        the logo Clerk imports from the metadata document's `logo_uri`.
 
         :param oauth_application_id: The ID of the OAuth application for which to upload a logo
         :param file:
@@ -1322,7 +1376,7 @@ class OauthApplicationsSDK(BaseSDK):
         if utils.match_response(http_res, "200", "application/json"):
             return unmarshal_json_response(models.OAuthApplication, http_res)
         if utils.match_response(
-            http_res, ["400", "403", "404", "413"], "application/json"
+            http_res, ["400", "403", "404", "413", "422"], "application/json"
         ):
             response_data = unmarshal_json_response(models.ClerkErrorsData, http_res)
             raise models.ClerkErrors(response_data, http_res)
@@ -1348,6 +1402,7 @@ class OauthApplicationsSDK(BaseSDK):
 
         Rotates the OAuth application's client secret.
         When the client secret is rotated, make sure to update it in authorized OAuth clients.
+        Clients identified by a Client ID Metadata Document are public and have no client secret to rotate.
 
         :param oauth_application_id: The ID of the OAuth application for which to rotate the client secret
         :param retries: Override the default retry configuration for this method
@@ -1416,7 +1471,7 @@ class OauthApplicationsSDK(BaseSDK):
         response_data: Any = None
         if utils.match_response(http_res, "200", "application/json"):
             return unmarshal_json_response(models.OAuthApplicationWithSecret, http_res)
-        if utils.match_response(http_res, ["403", "404"], "application/json"):
+        if utils.match_response(http_res, ["403", "404", "422"], "application/json"):
             response_data = unmarshal_json_response(models.ClerkErrorsData, http_res)
             raise models.ClerkErrors(response_data, http_res)
         if utils.match_response(http_res, "4XX", "*"):
@@ -1441,6 +1496,7 @@ class OauthApplicationsSDK(BaseSDK):
 
         Rotates the OAuth application's client secret.
         When the client secret is rotated, make sure to update it in authorized OAuth clients.
+        Clients identified by a Client ID Metadata Document are public and have no client secret to rotate.
 
         :param oauth_application_id: The ID of the OAuth application for which to rotate the client secret
         :param retries: Override the default retry configuration for this method
@@ -1509,7 +1565,7 @@ class OauthApplicationsSDK(BaseSDK):
         response_data: Any = None
         if utils.match_response(http_res, "200", "application/json"):
             return unmarshal_json_response(models.OAuthApplicationWithSecret, http_res)
-        if utils.match_response(http_res, ["403", "404"], "application/json"):
+        if utils.match_response(http_res, ["403", "404", "422"], "application/json"):
             response_data = unmarshal_json_response(models.ClerkErrorsData, http_res)
             raise models.ClerkErrors(response_data, http_res)
         if utils.match_response(http_res, "4XX", "*"):
