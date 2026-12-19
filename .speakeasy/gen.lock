@@ -1,19 +1,19 @@
 lockVersion: 2.0.0
 id: bfe29c99-6e67-43fe-b928-64d6a5ed6aa8
 management:
-  docChecksum: 636b69c11ffd65a1a968d97ddf6fea94
+  docChecksum: 88d4a155575290e7144d6326c25b0a1e
   docVersion: "2026-05-12"
-  speakeasyVersion: 1.814.6
-  generationVersion: 2.973.6
-  releaseVersion: 7.3.0
-  configChecksum: b5a799d1f63c2bcb584906c217e15f89
+  speakeasyVersion: 1.814.7
+  generationVersion: 2.973.8
+  releaseVersion: 7.3.1
+  configChecksum: 8e532799b3e2207c797f879ffbd6daf5
   repoURL: https://github.com/clerk/clerk-sdk-python.git
   installationURL: https://github.com/clerk/clerk-sdk-python.git
   published: true
 persistentEdits:
-  generation_id: 379b8e25-7486-45cf-9515-5ce3c7028712
-  pristine_commit_hash: 5ee131cd325a353fed11148378c755f9da65d64b
-  pristine_tree_hash: c416b88c0389d72a81a472dc5181af242f247027
+  generation_id: 9ef54920-0f3a-4e0e-861b-51e776bff97c
+  pristine_commit_hash: 6b10a59d67ef9aa9c966576fa1a6b93a3bee97c9
+  pristine_tree_hash: 27047caa2fb7b755cdb57c67e2603e7736c1ab3b
 features:
   python:
     additionalDependencies: 1.1.0
@@ -842,8 +842,8 @@ trackedFiles:
     pristine_git_object: 996168ab135ae731e1244fa9fe163b88bb9aaccd
   docs/models/createdirectoryrequestbody.md:
     id: 6b1e4e72e2a3
-    last_write_checksum: sha1:bf685e7ec9b7b4e69c3b4c927c5d23f272c96065
-    pristine_git_object: 704002b7e3190cab04691f491f5b5d741fc79ed3
+    last_write_checksum: sha1:c71cc6e1b12c538e61a1479095d05ee42dbc84dc
+    pristine_git_object: 5cfafaf232b0d92b34b388675038d2a198dcaee0
   docs/models/createemailaddressrequestbody.md:
     id: 4dbf1f84fdc5
     last_write_checksum: sha1:c97e30acba7da180447f12ad494a1ca63efacc77
@@ -1090,8 +1090,8 @@ trackedFiles:
     pristine_git_object: 2462c6f9b079d5f1d4d8f340e2418fccff59a20d
   docs/models/cursor.md:
     id: 55da0d06dcc2
-    last_write_checksum: sha1:8777ceb53fd4fe18726f1f10b4e002e35eddf734
-    pristine_git_object: 00294634857dbee15ebd04b87f3635f91e420125
+    last_write_checksum: sha1:c7cf35da00e93473e78dc27229f8fa60bb042d43
+    pristine_git_object: dd114b5d1755ea26c1a0a3d7f81a18876268f564
   docs/models/customattributes.md:
     id: f92493c0ab68
     last_write_checksum: sha1:0036742b6afef918ff8ca701cb09883fde5a3bcd
@@ -1814,8 +1814,8 @@ trackedFiles:
     pristine_git_object: 3388f03ed9d74740c4df488dd484e7d284dcb648
   docs/models/getuserlistrequest.md:
     id: 37ba0c409fc7
-    last_write_checksum: sha1:8e0e525013ba1965b55069a6773d3ab8ec99285f
-    pristine_git_object: 98a491d0719f2dfe580cc89aeeddb1804c9380b2
+    last_write_checksum: sha1:10acc4136bb99ade2ba168dbaf729a37d800df3d
+    pristine_git_object: 774b507fbe248a9f88f4811af7508265eeb1224d
   docs/models/getuserrequest.md:
     id: fb9562549f5c
     last_write_checksum: sha1:abe356f02bd17588b010202389c7dc930bc63cb4
@@ -2066,8 +2066,8 @@ trackedFiles:
     pristine_git_object: 3a8e0059a6d111e0947e4b37966d99cc08c683c8
   docs/models/listorganizationsrequest.md:
     id: 69e14dd3c847
-    last_write_checksum: sha1:9dda324bc89e3d87c051ee37413ea329b182ba2c
-    pristine_git_object: bc1bc0aada4566a213c02ed9bc5e22a7854675cf
+    last_write_checksum: sha1:4d70d7b4384a963780228afdc52dd7838535f5e8
+    pristine_git_object: 94bb2de425ba0a5d93ca008369e80d91e90263cb
   docs/models/listpendingorganizationinvitationsrequest.md:
     id: 470f609df877
     last_write_checksum: sha1:042785a88d347ef7bee13b71c11af99fcd2ebe1d
@@ -2092,6 +2092,10 @@ trackedFiles:
     id: fe9b3882e652
     last_write_checksum: sha1:8c450e693201556784b86e9ff47bfe29127c0feb
     pristine_git_object: 6fedce7abc30e6c0f4ffbc572ce52ee43b429a9a
+  docs/models/listsigningkeysrequest.md:
+    id: 134af31e3cf7
+    last_write_checksum: sha1:3f3c0eef62dfcc3b62e7b59e83121f7b674e9881
+    pristine_git_object: 9a85b28a3b03207f8005e64f8fddef99e44a027c
   docs/models/listssobypassallowlistusersrequest.md:
     id: a210d3a5d39e
     last_write_checksum: sha1:f53f25c5b215508ac842078209d58166833e8aec
@@ -2396,6 +2400,14 @@ trackedFiles:
     id: ea9c215ca2eb
     last_write_checksum: sha1:25e44c8c342854a1b43f58055aa00572e5ff0685
     pristine_git_object: 1d20817ba373b7223a51cef4adc529c86aaf812f
+  docs/models/organizationcursorpage.md:
+    id: fab4e6417dea
+    last_write_checksum: sha1:ad11a54f1d94312cd2d3e7ab644df9236f87317a
+    pristine_git_object: f4aeb88ab3c0969566c1aeba18799baf991372cf
+  docs/models/organizationcursorpagecursor.md:
+    id: b07119efc414
+    last_write_checksum: sha1:9f1eceeb9d38673f7a245f7ee048f5e7bd66ff6e
+    pristine_git_object: b48a4f4075145a7c195e52d583324f59cc08e243
   docs/models/organizationdomain.md:
     id: 9d468a689277
     last_write_checksum: sha1:734b4d6b96749980156a0f0cfd358c13bbf89bec
@@ -2474,8 +2486,8 @@ trackedFiles:
     pristine_git_object: 3f57c88f7cbc4140052419b8ed402076003d0ddb
   docs/models/organizations.md:
     id: 4d0d190c7ab8
-    last_write_checksum: sha1:a76f505f0408c94f309b453d9117804de2160d01
-    pristine_git_object: bd41514fca11bdb7a385d0c3170ce573866f332a
+    last_write_checksum: sha1:b5314d6ff8aac7e48ce99f8b0d82ae4187d69e1e
+    pristine_git_object: 50f347c718146fb8c397fdcb75573df0f5d111f2
   docs/models/organizationsettings.md:
     id: 867b5ad5d132
     last_write_checksum: sha1:5f9ab534286a91938177f7d24bffaa16025b0ffd
@@ -2484,6 +2496,14 @@ trackedFiles:
     id: 0b9940c511cb
     last_write_checksum: sha1:6e9ff91be2f1e118c26dc00854ef77d26200cc9e
     pristine_git_object: 1b8d964bf1a08bf08b425ad096b93cfd154a2224
+  docs/models/organizationslistorcursorpage.md:
+    id: 8ac1ad5873e8
+    last_write_checksum: sha1:a83642ad61e0199a458282519dc54572b31b4ab7
+    pristine_git_object: ab8fa4f084548de13ff7560e4bc36abffbf0abf0
+  docs/models/organizationswithouttotalcount.md:
+    id: 47a15b62fa8e
+    last_write_checksum: sha1:cb8d6cce9a24f547439bf96d2b6611782552c13d
+    pristine_git_object: 8bafab209504b740458d4fb6d697d2d3f2cdfd4b
   docs/models/organizationwithlogo.md:
     id: 14d59dc62841
     last_write_checksum: sha1:e88d2f246ea1d4ddee125b2609a4b318fe1ad681
@@ -2640,6 +2660,10 @@ trackedFiles:
     id: be99eaddf6b2
     last_write_checksum: sha1:38db0d54f9fea918c40f2f0534844ebdb340718e
     pristine_git_object: 0261adefb3faaf916fa95ebe68950978eca137c8
+  docs/models/promotesigningkeyrequest.md:
+    id: f10aed1f5af1
+    last_write_checksum: sha1:23c7e55720069eb57f35451bb3d13cc872d3270a
+    pristine_git_object: 8d8fd839dc88744d358a1cbb8c153533c5c6325a
   docs/models/proration.md:
     id: ac1d089c0fd1
     last_write_checksum: sha1:69548e69cc859dfe9f83d371902ac1d049452956
@@ -2668,6 +2692,10 @@ trackedFiles:
     id: 3a43269f72ee
     last_write_checksum: sha1:e1066aca2d1d59461ee3744deb4bc13122d8c09f
     pristine_git_object: fefab90ecc8f9eedb7db7ad268a6a9278af725ae
+  docs/models/queryparampagination.md:
+    id: 70a5ca429f8b
+    last_write_checksum: sha1:856cbc0f757adb50f9a9556d0185e44f599338f3
+    pristine_git_object: 9d124f36bbdae65ec9fef9506a8145eb18856cc6
   docs/models/queryparampayertype.md:
     id: b2f1e150103d
     last_write_checksum: sha1:6d0bd4a87f0a0c1442cc4b27e625797ef0878f8c
@@ -2702,8 +2730,8 @@ trackedFiles:
     pristine_git_object: 6a9d1d22e26f9e40dbc9b2f35bfce046b0a097a6
   docs/models/remainingcount.md:
     id: ec1023a0ae60
-    last_write_checksum: sha1:d3c05e472049971f5926bc8a24e65d34250a2123
-    pristine_git_object: d5807a014278cf2fa4cbf24fd8cddcd16e180f54
+    last_write_checksum: sha1:ef9bb8345feae7139d9b9c4163c724b360099d84
+    pristine_git_object: 528295383c879c3ef18f4d1d99cf091eb695aa55
   docs/models/removebillingsubscriptionitemdiscountrequest.md:
     id: aaf4006bb7b5
     last_write_checksum: sha1:fb36b2c071cd03545adca05c7c0521279c24b1c4
@@ -3008,6 +3036,10 @@ trackedFiles:
     id: ece3148fcff3
     last_write_checksum: sha1:7c09e93d546a5bce0bd16c9e44c1f2d092bed950
     pristine_git_object: 4f4838cde50e409446f0f32b18813a3a8aff3cbc
+  docs/models/revokesigningkeyrequest.md:
+    id: d2e83433b070
+    last_write_checksum: sha1:0c14c2ffb68a0adef2f58c829bbd6e5b3e3f468b
+    pristine_git_object: 955e42a5272c76a68a243b8a97669f0375a66dee
   docs/models/revokesignintokenrequest.md:
     id: 238fe3ea9602
     last_write_checksum: sha1:04ac722453560ede07b95c4835564d6f4bddb492
@@ -3068,6 +3100,10 @@ trackedFiles:
     id: 6668f9469afb
     last_write_checksum: sha1:fc7130d1b99378aac027091e25501b41e29f20fa
     pristine_git_object: 4f8f7d7585e57cb998fb29e2b68baf0e78a33480
+  docs/models/rollbacksigningkeyrequest.md:
+    id: bc2df8168fb8
+    last_write_checksum: sha1:812980d59a0390be3f123fb4eae3640f4ff28329
+    pristine_git_object: 608c1ff54ca9077cd5bbdbf8b818a8dd0e506d8f
   docs/models/rotatedirectoryapikeyrequest.md:
     id: c9684b87a94d
     last_write_checksum: sha1:f19dd5c3ce90ec776ab5a0ce00ce278340c0973d
@@ -3260,6 +3296,26 @@ trackedFiles:
     id: 33ca2ea5c70c
     last_write_checksum: sha1:f75af429b7367aa78eda62d4aaf317e864b8943a
     pristine_git_object: c51ca3151080970e57dc573ac566b0a1ef10cf1b
+  docs/models/signingkey.md:
+    id: d64c116f4ce6
+    last_write_checksum: sha1:0ec260eb940e89c54dd10341ca0537a92dc595ba
+    pristine_git_object: 290c0c00c59008ab5317324d720661f519f3cea9
+  docs/models/signingkeyalgorithm.md:
+    id: 08dbc7644c43
+    last_write_checksum: sha1:3ad8a6d3a6fa80e65292093e897f029fca0742b0
+    pristine_git_object: 0f4a21674800e3d6abc4fdb38d7b2011bab19dad
+  docs/models/signingkeyobject.md:
+    id: 40db6b628b0e
+    last_write_checksum: sha1:461b26ab01d6cdbc55e0ccc8f1e3df7fbdc07a30
+    pristine_git_object: 5bb5cc5e85ceec4cbe37e5bf3b49fa81e9f6dc07
+  docs/models/signingkeys.md:
+    id: 182ed9ec8a05
+    last_write_checksum: sha1:08cc24f786e8ea1e727f06442c5d936fa6fc3d73
+    pristine_git_object: bcdd1f7459b952b4b260ecfddcad087c1ac6ecc7
+  docs/models/signingkeystatus.md:
+    id: 6f89d9511942
+    last_write_checksum: sha1:3e310a9b86d6de5654cb0a55b3a67b80d5332e16
+    pristine_git_object: 12abdf73f258e0bb2e84874fdb3ef15d3fb58138
   docs/models/signintoken.md:
     id: f342b4ff496c
     last_write_checksum: sha1:69e98c5e5b2a7845953e225d03ab85186d1a0394
@@ -3464,14 +3520,18 @@ trackedFiles:
     id: 684bd19cc120
     last_write_checksum: sha1:88298828c4ad4c21cfbada646d544f4f1e285b98
     pristine_git_object: f2dff9c7cc2d9a7725948a13862c9ffb23cff6bf
+  docs/models/updatedirectorycustomattributes.md:
+    id: f0f47e5302fb
+    last_write_checksum: sha1:911ac48185bee4793f15d5a904d8cd51fcf6c265
+    pristine_git_object: e76ca2fdaff18a191cd1355911f088a362ea6c6a
   docs/models/updatedirectoryrequest.md:
     id: be176fed3bd4
     last_write_checksum: sha1:92a6daa836e2b3d498791ec1d4cdaf3da5f04710
     pristine_git_object: 285e545997cf95316fe639130d0fa475712eb6ee
   docs/models/updatedirectoryrequestbody.md:
     id: 86d191acc5fa
-    last_write_checksum: sha1:83e2f8275cc86129e8c0cd90662e955f185d42b9
-    pristine_git_object: ead96887bd0cd2058c29e85fb111fe1646adbc11
+    last_write_checksum: sha1:5e852d8daa3403d756bb9a589e89187f0fe08363
+    pristine_git_object: 7f1ccd6f1541fea90be18ad5ed2229f818703a58
   docs/models/updatedomainrequest.md:
     id: 2f1e89f6e793
     last_write_checksum: sha1:3286be30e4e25c7fa25b3eeceba3faa136e280a1
@@ -3664,14 +3724,18 @@ trackedFiles:
     id: 82dcd79180d6
     last_write_checksum: sha1:4d183891ea8f9e3c932d7d0ac5f55adcea3a5801
     pristine_git_object: fcda32b5e9e12b48e8e3bf92202a187c05d1eb9c
+  docs/models/updatescimdirectorycustomattributes.md:
+    id: 28ee81f34280
+    last_write_checksum: sha1:c59ca33d4706457434fb590a0f4007b324ea81f9
+    pristine_git_object: 3b5474932ba11512d54396adff6b72f4ec1ca3a5
   docs/models/updatescimdirectoryrequest.md:
     id: 40090852fb91
     last_write_checksum: sha1:992cb3861a1394ad160f40aa05a5735b9f96425f
     pristine_git_object: e679456e9bd681a756177250c30228494e64b09c
   docs/models/updatescimdirectoryrequestbody.md:
     id: 0e179a79c9b5
-    last_write_checksum: sha1:8760cf21e2362c679ba3202e536412b3fbb1bdb8
-    pristine_git_object: baa51141272cf3b3c9fb99ae19110b5ce3d44ac6
+    last_write_checksum: sha1:b8bc9705e170e1bf05e610436854103fd05fbbcf
+    pristine_git_object: 8d435a50c5882f6e321ab7fd35f882754046a998
   docs/models/updatesessionrequest.md:
     id: fb2d6c586aed
     last_write_checksum: sha1:5331b389ffd99ecf9eefbe8899a23c238c74a743
@@ -4322,8 +4386,8 @@ trackedFiles:
     pristine_git_object: 5db183d1f31285379eb9a1e8d24b351721117622
   docs/sdks/directories/README.md:
     id: e8590265548d
-    last_write_checksum: sha1:ce361fe3989751bf22c87e2d5889ae65cdd9f616
-    pristine_git_object: 64838c4c192826800cb5170d217953efbf07c6a4
+    last_write_checksum: sha1:62e4569410d7ae54b488f8b42fa2e0f199a41d7e
+    pristine_git_object: bd4b78511ed0a4e010db68010328edd7bea45f1a
   docs/sdks/domainssdk/README.md:
     id: c7e6539330d0
     last_write_checksum: sha1:e35f5e8eb90f15ecc029b7a7a4ee7f65795914c7
@@ -4346,8 +4410,8 @@ trackedFiles:
     pristine_git_object: e4940d45da7d8af2f48bd6ae31cd786f69871a04
   docs/sdks/instancesettingssdk/README.md:
     id: acfc6e2cdd5f
-    last_write_checksum: sha1:f2cafaf40bb4d4151e30b88af875ee35828b3edf
-    pristine_git_object: 830d8aa9a6b321fb6b9e5bf2dddc917a53d37a7a
+    last_write_checksum: sha1:af68099a7648ae334e8963c6ca4c5f2bd56f1614
+    pristine_git_object: 40ecf7b59a0f308e43260f1e5de868e92451d8b1
   docs/sdks/invitations/README.md:
     id: 4f20950f4cbf
     last_write_checksum: sha1:96055e47a16d5d91dc61212f2fc6715abc378edf
@@ -4406,12 +4470,12 @@ trackedFiles:
     pristine_git_object: 327f8cee360b2a99686db8635dce0d5b3cfda973
   docs/sdks/organizationssdk/README.md:
     id: bc6106d94add
-    last_write_checksum: sha1:77f0ad5f0ee4bd3165f76c5273e0e63290bebb19
-    pristine_git_object: 25fcff68b6fdec106d16785a4f858a35b7b1cf57
+    last_write_checksum: sha1:ba92f97a4a3e1587f41ec9dbcf92b0e8740086fa
+    pristine_git_object: 81832c318c013bd6197cb2190d1a7e4e2f816058
   docs/sdks/phonenumbers/README.md:
     id: bfed92f30c8c
-    last_write_checksum: sha1:46805e5bcafc3118e9d58990fbb085ff0c8b31d6
-    pristine_git_object: c2f27e9c35dccc95aa7b66eb39224c990c835f39
+    last_write_checksum: sha1:a31a170c9bd2b373ffe90d798df2eced7aead962
+    pristine_git_object: 7afd0ec73f267c057e767141a31f0681dd47c8bb
   docs/sdks/proxychecks/README.md:
     id: b7b7c7dd6d7b
     last_write_checksum: sha1:e2a308a1dfba702415a33e14a7682c3049634636
@@ -4430,12 +4494,16 @@ trackedFiles:
     pristine_git_object: 04bbc227473eddce40e5e1e4392efdab71973fbf
   docs/sdks/scimdirectories/README.md:
     id: 78ae8c1a63c0
-    last_write_checksum: sha1:b3f4ef66f8be33288b6c5f9b72770544dc20ebb4
-    pristine_git_object: 81e608305bbd425cc4c7a45a2604680a21c361d3
+    last_write_checksum: sha1:74bbaf1bbd4eb18f79afd6244de3e0910aeb64df
+    pristine_git_object: 56baf2b6458deba05553b5a8638fc6895d6ca667
   docs/sdks/sessions/README.md:
     id: 57ad62844f79
     last_write_checksum: sha1:47b687973887227d8c38e26aaf3d201a2d7f4b57
     pristine_git_object: 3e84df4b5d08d43594dfe499375b6a6a454faf5c
+  docs/sdks/signingkeyssdk/README.md:
+    id: e61465e8011c
+    last_write_checksum: sha1:d1789d2bc2591d422a2ddfc9b35435ec487d49cc
+    pristine_git_object: e1fe8e195a691d03ce92ad9e4e77df0ce47eece8
   docs/sdks/signintokens/README.md:
     id: 1fc872e39b51
     last_write_checksum: sha1:ee6ad928f6cbba544d17b3b9487716778e61d22b
@@ -4482,8 +4550,8 @@ trackedFiles:
     pristine_git_object: cba5ccf05dcbf79c6476956bc91031196d1e1e0a
   pyproject.toml:
     id: 5d07e7d72637
-    last_write_checksum: sha1:cc0c67c578765d207b7120f597e85668c1302731
-    pristine_git_object: cd15d9c2dd58d3997348bf136663f35a79a9d3a3
+    last_write_checksum: sha1:a4522fed24787660ce56a8aa27a821bec9507964
+    pristine_git_object: 5990c52b2dd6dbed7bda0eae2c4229c6aa712ef9
   scripts/prepare_readme.py:
     id: e0c5957a6035
     last_write_checksum: sha1:419f10ccc385a29136e599315b61a0aa7a1c3e15
@@ -4510,8 +4578,8 @@ trackedFiles:
     pristine_git_object: ba7b621787df1eb67b8d2eb52c70ab688972267d
   src/clerk_backend_api/_version.py:
     id: 9bcb16a88e08
-    last_write_checksum: sha1:1fd9c5290f53728f2b62e4ad7957683a00c6babf
-    pristine_git_object: 45ca8c636b60a8765029d28de0ad5dc85cd327e2
+    last_write_checksum: sha1:361ccafe8545b2dc2209327a439570c3748d42bf
+    pristine_git_object: af897dc3119a8eadea4407d18015bd3a96a54d65
   src/clerk_backend_api/actortokens.py:
     id: 3b3f89863233
     last_write_checksum: sha1:af788fb5e78e5af29c439ce0b9e3bb42c50c00a6
@@ -4554,8 +4622,8 @@ trackedFiles:
     pristine_git_object: 278c7c1c588353b6126c4ad8ba0ad0f6588a8ca7
   src/clerk_backend_api/directories.py:
     id: bd46deccd3dc
-    last_write_checksum: sha1:ba297fb5a9f7f1c86776327a7c40f0717d656a3f
-    pristine_git_object: ee9f065d81630fe759df75aa3751cad44d2d5168
+    last_write_checksum: sha1:e10c538771c3ae72d0368d6830673d61b8ba8673
+    pristine_git_object: 8f9c0c6f99e10530eb8779f896a4a349c646df68
   src/clerk_backend_api/domains_sdk.py:
     id: e49d7bf7ea9c
     last_write_checksum: sha1:526f38c52f3320846600aacae9d95eaa2eb16cf3
@@ -4582,8 +4650,8 @@ trackedFiles:
     pristine_git_object: 89560b566073785535643e694c112bedbd3db13d
   src/clerk_backend_api/instancesettings_sdk.py:
     id: 1ec41349c1e0
-    last_write_checksum: sha1:78b1d3e0b2425adc60a94e5f01a5059225ddc36b
-    pristine_git_object: cd508a49aa8bd65c15063f0c362a5df356477fd0
+    last_write_checksum: sha1:b0afc9a9cdf4d139b1fc2ad339ace2d4dcf70cee
+    pristine_git_object: 4e59551c0c5b7705a7f5800037b2f3bf9edea820
   src/clerk_backend_api/invitations.py:
     id: 1bc9adec1572
     last_write_checksum: sha1:deeba8daa26d75eda3a8b8b2f3b7066b62aa08b2
@@ -4614,8 +4682,8 @@ trackedFiles:
     pristine_git_object: 489edf6b92702ca84d4b926de4c5690c69172809
   src/clerk_backend_api/models/__init__.py:
     id: 97d9388d85c1
-    last_write_checksum: sha1:011e9bf9f0a591ed8bbfee3ea167bfa7882fa530
-    pristine_git_object: 7772f7db59e652cfc52379faa280b4b1bff9b47f
+    last_write_checksum: sha1:7ffdc52c52c05cd741f521e1bdb12579bad3008b
+    pristine_git_object: 82c0902d4b71139525f5456fc50320a066785203
   src/clerk_backend_api/models/_verificationresponse.py:
     id: 60d0443bfa2c
     last_write_checksum: sha1:9e6603b5dbfc7eb4fd12e53372abbe4cec316195
@@ -4870,8 +4938,8 @@ trackedFiles:
     pristine_git_object: a70009142afd456a3039d5d73fad5f6f6af008e8
   src/clerk_backend_api/models/createdirectoryop.py:
     id: 58da0e27c76c
-    last_write_checksum: sha1:a8cc38a27b892eea9f437e6257b815a4e81f5564
-    pristine_git_object: 8751c418e6ab37c7dc5b8c6335544782af49191b
+    last_write_checksum: sha1:7b50052d444cabca94664076f5d260c7a445fdcc
+    pristine_git_object: 234cc4743f3099ee0866954178548f284bd16d36
   src/clerk_backend_api/models/createemailaddressop.py:
     id: 02f3665954c0
     last_write_checksum: sha1:2de521dc7b0508b9710f60563e5341739a6f4ce5
@@ -5390,8 +5458,8 @@ trackedFiles:
     pristine_git_object: 638943c11b73d6256eb3d68156c656b13f3cf9e4
   src/clerk_backend_api/models/getuserlistop.py:
     id: af0fef8affd9
-    last_write_checksum: sha1:b09ab51b4487e0b7aac026395ac3c321913b0421
-    pristine_git_object: 0bbe7a111a94727718f597aab2513f4e852a29f0
+    last_write_checksum: sha1:cc0b45c46ad6dead289ffe6412c1a70dd6de30c3
+    pristine_git_object: b93981d16272ed47627d136b388016f3bd1c8833
   src/clerk_backend_api/models/getuserop.py:
     id: 1c2e85a07888
     last_write_checksum: sha1:559c6e0b36f51cffea8bcd693f539fd28eba4e46
@@ -5530,8 +5598,8 @@ trackedFiles:
     pristine_git_object: 8000edc8c60da4d80d69102b4c9a305ec490a27d
   src/clerk_backend_api/models/listorganizationsop.py:
     id: 3c53ef5bf61f
-    last_write_checksum: sha1:156adfa808034678e4c65a36062f81693bb18ef7
-    pristine_git_object: ef164108eb05be2dde9fa6259af23f2a119801a5
+    last_write_checksum: sha1:355f74ad5fdca9f28cb23f2c787c241e00ea98f9
+    pristine_git_object: cab3a5c330b9fa4b6198230ce77679f3ce535e57
   src/clerk_backend_api/models/listpendingorganizationinvitationsop.py:
     id: 759ef8eeceb9
     last_write_checksum: sha1:9efbae923d1e624b0e7d18722e7c43b8b19679b7
@@ -5556,6 +5624,10 @@ trackedFiles:
     id: 1eecabe487de
     last_write_checksum: sha1:138e6ba73c20dd6758383cb6fb1501659e9ca042
     pristine_git_object: 629cd47ebef7dbdee4150133b723661724e3e545
+  src/clerk_backend_api/models/listsigningkeysop.py:
+    id: 64448e581bde
+    last_write_checksum: sha1:b72ea4a635073611c35844c21427ebdd30736ea6
+    pristine_git_object: eaae6c507272fb072482126e73c1760a92be7e2b
   src/clerk_backend_api/models/listssobypassallowlistusersop.py:
     id: 6d30c60c86bf
     last_write_checksum: sha1:a2fe0aa1cc421a9512789cb61c78a928d893cf8c
@@ -5700,6 +5772,10 @@ trackedFiles:
     id: 80ef72d7e4bf
     last_write_checksum: sha1:7e0294cd5334a09220b7cd1532f38274d2ad0165
     pristine_git_object: 361802f54d1cb659b6c65150157852b66d7cab7f
+  src/clerk_backend_api/models/organizationcursorpage.py:
+    id: c1d3581e503d
+    last_write_checksum: sha1:6e9e3efab564aa50289a1f7afc785466a01b7be1
+    pristine_git_object: 2b3d9c9c963b198395a6e80ee4bb15bed904f95f
   src/clerk_backend_api/models/organizationdomain.py:
     id: 627b7a1a5e5a
     last_write_checksum: sha1:b226d323cb753d29835d0caf19845e0db1fbc792
@@ -5746,12 +5822,20 @@ trackedFiles:
     pristine_git_object: 52b0ee2fc9913bba93c1c98254cadc17ee39a0f8
   src/clerk_backend_api/models/organizations.py:
     id: a2eae1dd15c3
-    last_write_checksum: sha1:1dd0a246e834af882d6cbb45c2a7b5e84ce3a45d
-    pristine_git_object: 6715514c1723f36103d08b0515b2a72181d88f22
+    last_write_checksum: sha1:39bc050d9c155e6ad21b398fff5c27550fbba87a
+    pristine_git_object: 74fe63909dc59ca710754afa2fef390d8e14b85a
+  src/clerk_backend_api/models/organizations_listorcursorpage.py:
+    id: f7a2c5aca6f3
+    last_write_checksum: sha1:ae19c41d7e120048821746cdb4c775825d438a9d
+    pristine_git_object: 4f1dd83e361c3fe7bf2e7c05291e3c74d06d7709
   src/clerk_backend_api/models/organizationsettings.py:
     id: 29f31551cc85
     last_write_checksum: sha1:f7b3c7e7ceb9f89b8c5c9f676756b3cbccf9ecf1
     pristine_git_object: 14ec185752f335d5b44e787b5be5014b0c929ab2
+  src/clerk_backend_api/models/organizationswithouttotalcount.py:
+    id: 5ae126ce6ba2
+    last_write_checksum: sha1:a17711a75bf2fa2292cabcd735f7027f97ecec12
+    pristine_git_object: 1a8e23c8cbf2a6a423734272daafa9e2df4a6364
   src/clerk_backend_api/models/organizationwithlogo.py:
     id: 39e7afc96dd0
     last_write_checksum: sha1:a309c8dc3b9f4fcc46be7e71257e71796ada7389
@@ -5808,6 +5892,10 @@ trackedFiles:
     id: 02b3d317f840
     last_write_checksum: sha1:261efa52088f3481dd7db7991b2624b081eb3271
     pristine_git_object: 7561e53814ca457dad0c6df8f3baadcc8c39650f
+  src/clerk_backend_api/models/promotesigningkeyop.py:
+    id: b19b08a1151c
+    last_write_checksum: sha1:f9a5370c29af145e0e02827e03c9d3b8944082c3
+    pristine_git_object: 3832c4cb8d57b1cfd831c74c9ef1bd3804eaa80a
   src/clerk_backend_api/models/proxycheck.py:
     id: 304c1a2b3b12
     last_write_checksum: sha1:d047b3852b9ca57d8061fb7c8d66bcd0a7f2e053
@@ -5920,6 +6008,10 @@ trackedFiles:
     id: a53d54983847
     last_write_checksum: sha1:29f58c3555cc2bc092d8687e34fa8f313924a437
     pristine_git_object: 509d4d545e825fecc3889c6be41f22a1c53e02e9
+  src/clerk_backend_api/models/revokesigningkeyop.py:
+    id: 83e05206ac05
+    last_write_checksum: sha1:fbbad5dc7602235741e6944ebe656aae2668c6b4
+    pristine_git_object: 5d963b29f50ad176557094f01d47ad0cdb36d827
   src/clerk_backend_api/models/revokesignintokenop.py:
     id: 86693d1849e4
     last_write_checksum: sha1:d4064e52c30d092ab815d1fa099d95fb799796d3
@@ -5952,6 +6044,10 @@ trackedFiles:
     id: c04be7307e3c
     last_write_checksum: sha1:d26438ef019c6e4645e088ffdd2ccb7120aecfa8
     pristine_git_object: dfaba990eb269fcfce8eb24415813135b6d3ab26
+  src/clerk_backend_api/models/rollbacksigningkeyop.py:
+    id: 6ad1e3669509
+    last_write_checksum: sha1:5bc56d635036864c27622a466d9d93f8abc605c9
+    pristine_git_object: 142b8b1332f61fba492e699e2c03e0c2f1a90e07
   src/clerk_backend_api/models/rotatedirectoryapikeyop.py:
     id: 5d520247e035
     last_write_checksum: sha1:0916e228c5a103fe6bc6ff4b371bb69af3e22d4e
@@ -6048,6 +6144,14 @@ trackedFiles:
     id: 03a938d0a33c
     last_write_checksum: sha1:84ff7ec449c330fd2e2365589fa2ab93ef0acda5
     pristine_git_object: 7e5b0d206d17dc5d9e56fe2e3acd61ff94019d8a
+  src/clerk_backend_api/models/signingkey.py:
+    id: e77a53646f23
+    last_write_checksum: sha1:69ff8455632a4c1f6a971900c63e62c3d0485995
+    pristine_git_object: 701405f6ead9488888204cbf5e5243c54fcce8a4
+  src/clerk_backend_api/models/signingkeys.py:
+    id: b8e165009262
+    last_write_checksum: sha1:e042bbc5b8493692e498c1c789fdc80ea38ec1b9
+    pristine_git_object: a43d7078b6b36f481c1a0185894cfa64d96a8187
   src/clerk_backend_api/models/signintoken.py:
     id: 0de4cbb3f8d4
     last_write_checksum: sha1:a2d1c169874f28b84e6f9a0f4d151c295b15daee
@@ -6122,8 +6226,8 @@ trackedFiles:
     pristine_git_object: 456ef20473ef86b91ff43f25b13b4808af8ddf95
   src/clerk_backend_api/models/updatedirectoryop.py:
     id: 02030985409a
-    last_write_checksum: sha1:b85871c964cddce5b2ce86b2abb35b22a3725d2c
-    pristine_git_object: 0dc117e63dfa20f45c96ab3c68ad28811c11994d
+    last_write_checksum: sha1:43396033f68d7c0730bf577135e905a644fb7ace
+    pristine_git_object: ac9b8e62061c9a94a62add38c745fd4efc481f12
   src/clerk_backend_api/models/updatedomainop.py:
     id: e48432b285d4
     last_write_checksum: sha1:239e75a3e6bdbb4438a3d2e2404749eed14bcf11
@@ -6218,8 +6322,8 @@ trackedFiles:
     pristine_git_object: 0973f1487ebc3a962e2189c6fec511112714f716
   src/clerk_backend_api/models/updatescimdirectoryop.py:
     id: 45b6800f31ca
-    last_write_checksum: sha1:db79f61fb2ad87833149a1b0efb3f4e8ab981656
-    pristine_git_object: ab3c0de58cc942c40b062ea61f9366ec1b8f5f76
+    last_write_checksum: sha1:4ca4b25c78dd383d480003d6bc8cbab3db8e3c16
+    pristine_git_object: 156f3a05983fe865170e75666888b960ae4018fc
   src/clerk_backend_api/models/updatesessionop.py:
     id: c2b9fabdc67f
     last_write_checksum: sha1:5f4c8bc30c25f807c46396ea145e8dcb9114df13
@@ -6258,8 +6362,8 @@ trackedFiles:
     pristine_git_object: 61479dfd000538278c67c24d6c9beac6226e1018
   src/clerk_backend_api/models/usercursorpage.py:
     id: 3331c3dc60d5
-    last_write_checksum: sha1:d77d484c098ef1c5af9f53a7593cced0cb699c0a
-    pristine_git_object: a64a5de453b53a6be241faa42c5f2f4b0495a0e7
+    last_write_checksum: sha1:7a812ed969cf0d25e9d7226ba3e2cf537a381026
+    pristine_git_object: 2389ba05962728261ac1e24b2854a41f114b3cec
   src/clerk_backend_api/models/userpasskeydeleteop.py:
     id: 28b3f343b764
     last_write_checksum: sha1:e25d07c5167b6afad3bb5f48d4d35c85759d349b
@@ -6358,12 +6462,12 @@ trackedFiles:
     pristine_git_object: 30345824bb452973ed170c26311d2f5f0e75eaef
   src/clerk_backend_api/organizations_sdk.py:
     id: bab9dfd5e53d
-    last_write_checksum: sha1:132140f2a55fc86883ced1540e108ac50bee34e2
-    pristine_git_object: 738b4e0f2ee4e2c2cc10655a166715a07cf1bb57
+    last_write_checksum: sha1:4d6070e82fe91786c77876fffda93bc52488ee23
+    pristine_git_object: 7a91d7c73157a7a4f0aca29d20fd25c7b5c7174b
   src/clerk_backend_api/phonenumbers.py:
     id: 33263264377c
-    last_write_checksum: sha1:e28c1fdc691754a63ec92b08cf211feabfc7a6bd
-    pristine_git_object: fb3516b81237e8ef0f32d602ed75ac256e4ef162
+    last_write_checksum: sha1:050ba0c070f62921d67eb9bfdd452cc40045efc8
+    pristine_git_object: 1c1c3f3b7e90e213b44e726d67431650acf325a5
   src/clerk_backend_api/proxychecks.py:
     id: 0a9d0959b4f0
     last_write_checksum: sha1:7b9bd7f3717c76c9f19687465348a9500d728887
@@ -6386,12 +6490,12 @@ trackedFiles:
     pristine_git_object: 1266de8e6bb8fdbe215b405e50f3b8f6b6416c5e
   src/clerk_backend_api/scimdirectories.py:
     id: a7d83ea3ff0e
-    last_write_checksum: sha1:377030c7c2dbea656a2f11f0ea67a62c5c323eec
-    pristine_git_object: 5120b02659763c68974c0cf2e73cf4b9db4a7c3a
+    last_write_checksum: sha1:9726e59031e4e7834c686dd0366d5d772d2b1948
+    pristine_git_object: e2f78e3823c170b81e7eca40476560128e8d87b1
   src/clerk_backend_api/sdk.py:
     id: a4df06d800b5
-    last_write_checksum: sha1:6eea02b5b1600fee64bb14fa04b53e815b5bdbef
-    pristine_git_object: d3cd782008618023d83c1784e67b608be458a006
+    last_write_checksum: sha1:8203272b019a3a44e0e25b144a402d2f3a097c25
+    pristine_git_object: d3aa9a548bc0bb602decf554dfe9233711b126bb
   src/clerk_backend_api/sdkconfiguration.py:
     id: 7e4c691f3b9b
     last_write_checksum: sha1:da2b3b79da1f6d4669245a6bdd11b20657da25da
@@ -6400,6 +6504,10 @@ trackedFiles:
     id: 170442df3cba
     last_write_checksum: sha1:f73b03e534057fe85e98c9b77b7da9f813dbd603
     pristine_git_object: 0cc02f21668a3579a80015a5d76b7767052934ab
+  src/clerk_backend_api/signingkeys_sdk.py:
+    id: 2b2ee8fc06d0
+    last_write_checksum: sha1:ca096d5c23a8b58adc79abbb6f553338fbf99ad3
+    pristine_git_object: 1719c544bfc223db2e62421efada4be885bfa2fd
   src/clerk_backend_api/signintokens.py:
     id: 00da479d394d
     last_write_checksum: sha1:56198332a5ade18a91019c98f10fb834dc5da535
@@ -7623,6 +7731,9 @@ examples:
           order_by: "-created_at"
           limit: 20
           offset: 10
+          metadata: ["<value 1>", "<value 2>"]
+          pagination: "offset"
+          starting_after: "<value>"
       responses:
         "200":
           application/json: {"data": [{"object": "organization", "id": "org_1234", "name": "Sample Organization", "slug": "acme-corp", "image_url": "https://light-lace.com/", "has_image": false, "members_count": 150, "missing_member_with_elevated_permissions": false, "pending_invitations_count": 42894, "max_allowed_memberships": 300, "admin_delete_enabled": true, "self_serve_sso_enabled": true, "self_serve_directory_sync_enabled": true, "public_metadata": {"public_info": "Info visible to everyone"}, "private_metadata": {"internal_use_only": "Sensitive data"}, "created_by": "user_123456", "created_at": 1625078400, "updated_at": 1625164800, "last_active_at": 422920, "role_set_key": "<value>"}], "total_count": 1}
@@ -9013,6 +9124,8 @@ examples:
           application/json: {"object": "oauth_application_settings", "dynamic_oauth_client_registration": false, "dynamic_client_allowed_scopes": ["<value 1>"], "default_scopes": ["<value 1>"], "oauth_jwt_access_tokens": false, "aud_claim_enabled": false, "aud_claim_refresh_backfill_enabled": false, "pkce_required": true, "refresh_token_rotation_grace_period": 724171, "revoke_oauth_grants_on_session_end": true, "revoke_oauth_grants_on_password_change": false, "client_id_metadata_documents_advertised": false, "client_id_metadata_documents_only_allow_pre_registered_clients": false, "client_id_metadata_documents_block_implicitly_allowed_clients": true}
         "422":
           application/json: {"errors": [{"message": "Invalid input", "long_message": "The input provided does not meet the requirements.", "code": "400_bad_request", "meta": {}}], "meta": {}}
+        "403":
+          application/json: {"errors": [{"message": "Invalid input", "long_message": "The input provided does not meet the requirements.", "code": "400_bad_request", "meta": {}}], "meta": {}}
   GetOrganizationBillingCreditBalance:
     speakeasy-default-get-organization-billing-credit-balance:
       parameters:
@@ -9398,7 +9511,7 @@ examples:
         path:
           scim_directory_id: "<id>"
       requestBody:
-        application/json: {"name": "<value>", "enabled": false, "paused": false, "provider": "<value>", "attribute_mapping": {"key": "<value>", "key1": "<value>", "key2": "<value>"}, "group_role_mapping_enabled": true}
+        application/json: {"name": "<value>", "enabled": false, "paused": false, "provider": "<value>", "attribute_mapping": {"key": "<value>", "key1": "<value>", "key2": "<value>"}, "group_role_mapping_enabled": true, "custom_attributes": [{"name": "<value>", "key": "<key>", "sso_path": "<value>", "scim_path": "<value>", "directory_path": "<value>", "multi_valued": false}]}
       responses:
         "200":
           application/json: {"object": "scim_directory", "id": "<id>", "name": "<value>", "enterprise_connection_id": "<id>", "endpoint_url": "https://different-defendant.info", "provider": "<value>", "enabled": false, "paused": false, "group_role_mapping_enabled": false, "attribute_mapping": {"key": "<value>", "key1": "<value>", "key2": "<value>"}, "custom_attributes": [{"name": "<value>", "key": "<key>", "sso_path": "<value>", "scim_path": "<value>", "directory_path": "<value>", "multi_valued": false}], "api_key": "<value>", "created_at": 291754, "updated_at": 731344}
@@ -9688,7 +9801,7 @@ examples:
         path:
           directory_id: "<id>"
       requestBody:
-        application/json: {"name": "<value>", "enabled": true, "paused": true, "provider": "<value>", "attribute_mapping": {"key": "<value>", "key1": "<value>"}, "group_role_mapping_enabled": false}
+        application/json: {"name": "<value>", "enabled": true, "paused": true, "provider": "<value>", "attribute_mapping": {"key": "<value>", "key1": "<value>"}, "group_role_mapping_enabled": false, "custom_attributes": [{"name": "<value>", "key": "<key>", "sso_path": "<value>", "scim_path": "<value>", "directory_path": "<value>", "multi_valued": true}]}
       responses:
         "200":
           application/json: {"object": "directory", "id": "<id>", "name": "<value>", "enterprise_connection_id": "<id>", "endpoint_url": "https://ample-independence.name", "provider": "<value>", "enabled": false, "paused": false, "group_role_mapping_enabled": true, "attribute_mapping": {}, "custom_attributes": [{"name": "<value>", "key": "<key>", "sso_path": "<value>", "scim_path": "<value>", "directory_path": "<value>", "multi_valued": true}], "api_key": "<value>", "created_at": 916417, "updated_at": 728534}
@@ -9827,9 +9940,50 @@ examples:
           application/json: {"data": [{"object": "directory_group", "id": "<id>", "display_name": "Clint_Grant", "updated_at": 508255}], "cursor": {"starting_after": "<value>", "ending_before": null, "has_next_page": false}}
         "401":
           application/json: {"errors": [{"message": "Invalid input", "long_message": "The input provided does not meet the requirements.", "code": "400_bad_request", "meta": {}}], "meta": {}}
+  ListSigningKeys:
+    speakeasy-default-list-signing-keys:
+      parameters:
+        query:
+          limit: 20
+          offset: 10
+      responses:
+        "200":
+          application/json: {"data": [{"object": "signing_key", "id": "<id>", "kid": "<id>", "algorithm": "EdDSA", "public_key": "<value>", "status": "revoked", "signing_started_at": 375167, "signing_stopped_at": 573409, "created_at": 85779}], "total_count": 818681}
+        "400":
+          application/json: {"errors": [{"message": "Invalid input", "long_message": "The input provided does not meet the requirements.", "code": "400_bad_request", "meta": {}}], "meta": {}}
+  PromoteSigningKey:
+    speakeasy-default-promote-signing-key:
+      parameters:
+        path:
+          signing_key_id: "<id>"
+      responses:
+        "200":
+          application/json: {"object": "signing_key", "id": "<id>", "kid": "<id>", "algorithm": "RS256", "public_key": "<value>", "status": "verify_only", "signing_started_at": 511277, "signing_stopped_at": 754211, "created_at": 661726}
+        "401":
+          application/json: {"errors": [{"message": "Invalid input", "long_message": "The input provided does not meet the requirements.", "code": "400_bad_request", "meta": {}}], "meta": {}}
+  RollbackSigningKey:
+    speakeasy-default-rollback-signing-key:
+      parameters:
+        path:
+          signing_key_id: "<id>"
+      responses:
+        "200":
+          application/json: {"object": "signing_key", "id": "<id>", "kid": "<id>", "algorithm": "ES256", "public_key": "<value>", "status": "signing", "signing_started_at": 523260, "signing_stopped_at": 985154, "created_at": 259608}
+        "401":
+          application/json: {"errors": [{"message": "Invalid input", "long_message": "The input provided does not meet the requirements.", "code": "400_bad_request", "meta": {}}], "meta": {}}
+  RevokeSigningKey:
+    speakeasy-default-revoke-signing-key:
+      parameters:
+        path:
+          signing_key_id: "<id>"
+      responses:
+        "200":
+          application/json: {"object": "signing_key", "id": "<id>", "kid": "<id>", "algorithm": "EdDSA", "public_key": "<value>", "status": "signing", "signing_started_at": 718165, "signing_stopped_at": null, "created_at": 813740}
+        "401":
+          application/json: {"errors": [{"message": "Invalid input", "long_message": "The input provided does not meet the requirements.", "code": "400_bad_request", "meta": {}}], "meta": {}}
 examplesVersion: 1.0.2
 generatedTests: {}
-releaseNotes: "## Python SDK Changes:\n* `clerk.sessions.revoke()`:  `request` **Changed**\n* `clerk.users.list()`: \n  *  `request.include_directory_data` **Added**\n  *  `response.union(UserCursorPage).data[].app_review_account` **Added**\n* `clerk.users.create()`: \n  *  `request.app_review_account` **Added**\n  *  `response.app_review_account` **Added**\n* `clerk.users.get()`: \n  *  `request.include_directory_data` **Added**\n  *  `response.app_review_account` **Added**\n  *  `error.status[422]` **Added**\n* `clerk.users.update()`: \n  *  `request` **Changed**\n  *  `response.app_review_account` **Added**\n* `clerk.users.ban()`:  `response.app_review_account` **Added**\n* `clerk.users.unban()`:  `response.app_review_account` **Added**\n* `clerk.users.bulk_ban()`:  `response.[].app_review_account` **Added**\n* `clerk.users.bulk_unban()`:  `response.[].app_review_account` **Added**\n* `clerk.users.lock()`:  `response.app_review_account` **Added**\n* `clerk.users.unlock()`:  `response.app_review_account` **Added**\n* `clerk.users.merge()`:  `response.user.app_review_account` **Added**\n* `clerk.users.set_profile_image()`:  `response.app_review_account` **Added**\n* `clerk.users.delete_profile_image()`:  `response.app_review_account` **Added**\n* `clerk.users.update_metadata()`:  `response.app_review_account` **Added**\n* `clerk.users.replace_metadata()`:  `response.app_review_account` **Added**\n* `clerk.users.remove_password()`:  `response.app_review_account` **Added**\n* `clerk.users.set_password_compromised()`:  `response.app_review_account` **Added**\n* `clerk.users.unset_password_compromised()`:  `response.app_review_account` **Added**\n* `clerk.instance_settings.get_o_auth_application_settings()`:  `response` **Changed**\n* `clerk.instance_settings.update_o_auth_application_settings()`: \n  *  `request` **Changed**\n  *  `response` **Changed**\n* `clerk.organizations.delete()`:  `error.status[409]` **Added**\n* `clerk.organization_domains.delete()`:  `error.status[422]` **Added**\n* `clerk.oauth_applications.list()`: \n  *  `request.client_id_metadata_document` **Added**\n  *  `response.data[]` **Changed**\n* `clerk.oauth_applications.create()`: \n  *  `request` **Changed**\n  *  `response` **Changed**\n* `clerk.oauth_applications.get()`:  `response` **Changed**\n* `clerk.oauth_applications.update()`:  `response` **Changed**\n* `clerk.oauth_applications.upload_logo()`: \n  *  `response` **Changed**\n  *  `error.status[422]` **Added**\n* `clerk.oauth_applications.rotate_secret()`: \n  *  `response` **Changed**\n  *  `error.status[422]` **Added**\n* `clerk.oauth_access_tokens.verify()`:  `response.union(1)` **Changed**\n"
+releaseNotes: "## Python SDK Changes:\n* `clerk.organizations.list()`: \n  *  `request` **Changed**\n  *  `response` **Changed** (Breaking ⚠️)\n* `clerk.signing_keys.list()`: **Added**\n* `clerk.signing_keys.promote()`: **Added**\n* `clerk.signing_keys.rollback()`: **Added**\n* `clerk.signing_keys.revoke()`: **Added**\n* `clerk.instance_settings.update_o_auth_application_settings()`:  `error.status[403]` **Added**\n* `clerk.scim_directories.update()`:  `request.custom_attributes` **Added**\n* `clerk.directories.create()`: \n  *  `request.enterprise_connection_id` **Changed**\n  *  `error.status[402]` **Added**\n* `clerk.directories.update()`:  `request.custom_attributes` **Added**\n"
 generatedFiles:
   - .gitattributes
   - .vscode/settings.json
