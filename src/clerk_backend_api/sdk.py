@@ -63,6 +63,7 @@ if TYPE_CHECKING:
     from clerk_backend_api.samlconnections_sdk import SamlConnectionsSDK
     from clerk_backend_api.scimdirectories import ScimDirectories
     from clerk_backend_api.sessions import Sessions
+    from clerk_backend_api.signingkeys_sdk import SigningKeysSDK
     from clerk_backend_api.signintokens import SignInTokens
     from clerk_backend_api.signups import SignUps
     from clerk_backend_api.ssobypassallowlistusers import SsoBypassAllowlistUsers
@@ -128,6 +129,7 @@ class Clerk(BaseSDK):
     logs: "Logs"
     scim_directories: "ScimDirectories"
     directories: "Directories"
+    signing_keys: "SigningKeysSDK"
     admin_portal_link_tokens: "AdminPortalLinkTokens"
     api_keys: "APIKeys"
     r"""Endpoints for managing API Keys"""
@@ -221,6 +223,7 @@ class Clerk(BaseSDK):
         "logs": ("clerk_backend_api.logs", "Logs"),
         "scim_directories": ("clerk_backend_api.scimdirectories", "ScimDirectories"),
         "directories": ("clerk_backend_api.directories", "Directories"),
+        "signing_keys": ("clerk_backend_api.signingkeys_sdk", "SigningKeysSDK"),
         "admin_portal_link_tokens": (
             "clerk_backend_api.admin_portal_link_tokens",
             "AdminPortalLinkTokens",
