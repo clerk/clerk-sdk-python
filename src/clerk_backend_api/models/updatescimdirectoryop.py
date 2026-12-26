@@ -11,8 +11,68 @@ from clerk_backend_api.types import (
 from clerk_backend_api.types.basemodel import current_filtered_dump
 from clerk_backend_api.utils import FieldMetadata, PathParamMetadata, RequestMetadata
 from pydantic import model_serializer
-from typing import Dict, Optional
+from typing import Dict, List, Optional
 from typing_extensions import Annotated, NotRequired, TypedDict
+
+
+class UpdateSCIMDirectoryCustomAttributesTypedDict(TypedDict):
+    name: str
+    r"""Display name for the custom attribute"""
+    key: str
+    r"""Key used to store the attribute in the user's metadata"""
+    sso_path: NotRequired[str]
+    r"""Path to extract the attribute value from SSO claims"""
+    scim_path: NotRequired[str]
+    r"""GJSON path to extract the attribute value from SCIM user resources"""
+    directory_path: NotRequired[str]
+    r"""The new name for `scim_path`. Send either one, or both with the same value. Sending both with different values is rejected."""
+    multi_valued: NotRequired[bool]
+    r"""When true, the attribute supports multiple values, and values from the IdP are written to public_metadata as an array. Defaults to false."""
+
+
+class UpdateSCIMDirectoryCustomAttributes(BaseModel):
+    name: str
+    r"""Display name for the custom attribute"""
+
+    key: str
+    r"""Key used to store the attribute in the user's metadata"""
+
+    sso_path: Optional[str] = None
+    r"""Path to extract the attribute value from SSO claims"""
+
+    scim_path: Optional[str] = None
+    r"""GJSON path to extract the attribute value from SCIM user resources"""
+
+    directory_path: Optional[str] = None
+    r"""The new name for `scim_path`. Send either one, or both with the same value. Sending both with different values is rejected."""
+
+    multi_valued: Optional[bool] = None
+    r"""When true, the attribute supports multiple values, and values from the IdP are written to public_metadata as an array. Defaults to false."""
+
+    @model_serializer(mode="wrap")
+    def _serialize_model_with_info(self, handler, info):
+        return serialize_with_info(self.serialize_model, handler, info)
+
+    def serialize_model(self, handler):
+        optional_fields = set(
+            ["sso_path", "scim_path", "directory_path", "multi_valued"]
+        )
+        exclude_none = current_exclude_none()
+        skip_filtered = exclude_none is False or current_filtered_dump()
+        serialized = handler(self)
+        m = {}
+
+        for n, f in type(self).model_fields.items():
+            k = f.alias if f.alias is not None else n
+            if k not in serialized and n not in serialized and skip_filtered:
+                continue
+            val = serialized.get(k, serialized.get(n))
+
+            if val != UNSET_SENTINEL:
+                if val is not None or k not in optional_fields:
+                    m[k] = val
+
+        return m
 
 
 class UpdateSCIMDirectoryRequestBodyTypedDict(TypedDict):
@@ -33,6 +93,12 @@ class UpdateSCIMDirectoryRequestBodyTypedDict(TypedDict):
     """
     group_role_mapping_enabled: NotRequired[bool]
     r"""Whether group-to-role mapping is enabled for this directory."""
+    custom_attributes: NotRequired[List[UpdateSCIMDirectoryCustomAttributesTypedDict]]
+    r"""Custom attributes to map from the IdP to the user's profile via SCIM provisioning.
+    Replaces the current list. A directory that has an enterprise connection shares the
+    list with it, so the connection's custom attributes change too. Requires the custom
+    attributes feature to be enabled for the instance.
+    """
 
 
 class UpdateSCIMDirectoryRequestBody(BaseModel):
@@ -59,6 +125,13 @@ class UpdateSCIMDirectoryRequestBody(BaseModel):
     group_role_mapping_enabled: Optional[bool] = None
     r"""Whether group-to-role mapping is enabled for this directory."""
 
+    custom_attributes: Optional[List[UpdateSCIMDirectoryCustomAttributes]] = None
+    r"""Custom attributes to map from the IdP to the user's profile via SCIM provisioning.
+    Replaces the current list. A directory that has an enterprise connection shares the
+    list with it, so the connection's custom attributes change too. Requires the custom
+    attributes feature to be enabled for the instance.
+    """
+
     @model_serializer(mode="wrap")
     def _serialize_model_with_info(self, handler, info):
         return serialize_with_info(self.serialize_model, handler, info)
@@ -72,6 +145,7 @@ class UpdateSCIMDirectoryRequestBody(BaseModel):
                 "provider",
                 "attribute_mapping",
                 "group_role_mapping_enabled",
+                "custom_attributes",
             ]
         )
         exclude_none = current_exclude_none()

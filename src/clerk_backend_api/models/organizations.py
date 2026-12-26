@@ -8,8 +8,6 @@ from typing_extensions import TypedDict
 
 
 class OrganizationsTypedDict(TypedDict):
-    r"""A list of organizations"""
-
     data: List[OrganizationTypedDict]
     total_count: int
     r"""Total number of organizations
@@ -18,8 +16,6 @@ class OrganizationsTypedDict(TypedDict):
 
 
 class Organizations(BaseModel):
-    r"""A list of organizations"""
-
     data: List[Organization]
 
     total_count: int
