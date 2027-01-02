@@ -845,6 +845,12 @@ class PhoneNumbers(BaseSDK):
         sign-in flow). The code is tracked on its own verification; confirm it
         with attempt_verification.
 
+        Because this endpoint is called from your backend rather than directly
+        from the end user's device, Clerk has less client context for automated
+        fraud and abuse prevention than when using the Frontend API. Apply your
+        own rate limiting or abuse controls before calling this endpoint, or use
+        the Frontend API when possible.
+
         :param phone_number_id: The ID of the phone number to send the verification code to
         :param retries: Override the default retry configuration for this method
         :param server_url: Override the default server URL for this method
@@ -944,6 +950,12 @@ class PhoneNumbers(BaseSDK):
         verify the user controls it (for example, in a custom, backend-driven
         sign-in flow). The code is tracked on its own verification; confirm it
         with attempt_verification.
+
+        Because this endpoint is called from your backend rather than directly
+        from the end user's device, Clerk has less client context for automated
+        fraud and abuse prevention than when using the Frontend API. Apply your
+        own rate limiting or abuse controls before calling this endpoint, or use
+        the Frontend API when possible.
 
         :param phone_number_id: The ID of the phone number to send the verification code to
         :param retries: Override the default retry configuration for this method

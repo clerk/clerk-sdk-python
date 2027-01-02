@@ -300,7 +300,7 @@ class Directories(BaseSDK):
         if utils.match_response(http_res, "200", "application/json"):
             return unmarshal_json_response(models.Directory, http_res)
         if utils.match_response(
-            http_res, ["400", "401", "403", "422"], "application/json"
+            http_res, ["400", "401", "402", "403", "422"], "application/json"
         ):
             response_data = unmarshal_json_response(models.ClerkErrorsData, http_res)
             raise models.ClerkErrors(response_data, http_res)
@@ -408,7 +408,7 @@ class Directories(BaseSDK):
         if utils.match_response(http_res, "200", "application/json"):
             return unmarshal_json_response(models.Directory, http_res)
         if utils.match_response(
-            http_res, ["400", "401", "403", "422"], "application/json"
+            http_res, ["400", "401", "402", "403", "422"], "application/json"
         ):
             response_data = unmarshal_json_response(models.ClerkErrorsData, http_res)
             raise models.ClerkErrors(response_data, http_res)
@@ -615,6 +615,12 @@ class Directories(BaseSDK):
         provider: Optional[str] = None,
         attribute_mapping: Optional[Mapping[str, Nullable[str]]] = None,
         group_role_mapping_enabled: Optional[bool] = None,
+        custom_attributes: Optional[
+            Union[
+                Iterable[models.UpdateDirectoryCustomAttributes],
+                Iterable[models.UpdateDirectoryCustomAttributesTypedDict],
+            ]
+        ] = None,
         retries: OptionalNullable[utils.RetryConfig] = UNSET,
         server_url: Optional[str] = None,
         timeout_ms: Optional[int] = None,
@@ -634,6 +640,10 @@ class Directories(BaseSDK):
         :param attribute_mapping: Attribute-to-directory-path entries to merge into the directory's attribute mapping.
             Set a key to `null` to remove it from the mapping.
         :param group_role_mapping_enabled: Whether group-to-role mapping is enabled for this directory.
+        :param custom_attributes: Custom attributes to map from the IdP to the user's profile via directory sync.
+            Replaces the current list. A directory that has an enterprise connection shares the
+            list with it, so the connection's custom attributes change too. Requires the custom
+            attributes feature to be enabled for the instance.
         :param retries: Override the default retry configuration for this method
         :param server_url: Override the default server URL for this method
         :param timeout_ms: Override the default request timeout configuration for this method in milliseconds
@@ -660,6 +670,10 @@ class Directories(BaseSDK):
                     attribute_mapping, Optional[Dict[str, Nullable[str]]]
                 ),
                 group_role_mapping_enabled=group_role_mapping_enabled,
+                custom_attributes=utils.get_pydantic_model(
+                    custom_attributes,
+                    Optional[List[models.UpdateDirectoryCustomAttributes]],
+                ),
             ),
         )
 
@@ -741,6 +755,12 @@ class Directories(BaseSDK):
         provider: Optional[str] = None,
         attribute_mapping: Optional[Mapping[str, Nullable[str]]] = None,
         group_role_mapping_enabled: Optional[bool] = None,
+        custom_attributes: Optional[
+            Union[
+                Iterable[models.UpdateDirectoryCustomAttributes],
+                Iterable[models.UpdateDirectoryCustomAttributesTypedDict],
+            ]
+        ] = None,
         retries: OptionalNullable[utils.RetryConfig] = UNSET,
         server_url: Optional[str] = None,
         timeout_ms: Optional[int] = None,
@@ -760,6 +780,10 @@ class Directories(BaseSDK):
         :param attribute_mapping: Attribute-to-directory-path entries to merge into the directory's attribute mapping.
             Set a key to `null` to remove it from the mapping.
         :param group_role_mapping_enabled: Whether group-to-role mapping is enabled for this directory.
+        :param custom_attributes: Custom attributes to map from the IdP to the user's profile via directory sync.
+            Replaces the current list. A directory that has an enterprise connection shares the
+            list with it, so the connection's custom attributes change too. Requires the custom
+            attributes feature to be enabled for the instance.
         :param retries: Override the default retry configuration for this method
         :param server_url: Override the default server URL for this method
         :param timeout_ms: Override the default request timeout configuration for this method in milliseconds
@@ -786,6 +810,10 @@ class Directories(BaseSDK):
                     attribute_mapping, Optional[Dict[str, Nullable[str]]]
                 ),
                 group_role_mapping_enabled=group_role_mapping_enabled,
+                custom_attributes=utils.get_pydantic_model(
+                    custom_attributes,
+                    Optional[List[models.UpdateDirectoryCustomAttributes]],
+                ),
             ),
         )
 

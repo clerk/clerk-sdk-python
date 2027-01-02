@@ -340,7 +340,7 @@ with Clerk(
 
 | Error Type         | Status Code        | Content Type       |
 | ------------------ | ------------------ | ------------------ |
-| models.ClerkErrors | 422                | application/json   |
+| models.ClerkErrors | 403, 422           | application/json   |
 | models.SDKError    | 4XX, 5XX           | \*/\*              |
 
 ## change_domain

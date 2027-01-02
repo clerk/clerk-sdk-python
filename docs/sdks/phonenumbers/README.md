@@ -188,6 +188,12 @@ verify the user controls it (for example, in a custom, backend-driven
 sign-in flow). The code is tracked on its own verification; confirm it
 with attempt_verification.
 
+Because this endpoint is called from your backend rather than directly
+from the end user's device, Clerk has less client context for automated
+fraud and abuse prevention than when using the Frontend API. Apply your
+own rate limiting or abuse controls before calling this endpoint, or use
+the Frontend API when possible.
+
 ### Example Usage
 
 <!-- UsageSnippet language="python" operationID="PreparePhoneNumberVerification" method="post" path="/phone_numbers/{phone_number_id}/prepare_verification" -->
