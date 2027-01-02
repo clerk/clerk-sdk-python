@@ -27,7 +27,7 @@ class CursorTypedDict(TypedDict):
     remaining_count_exact: NotRequired[int]
     r"""The number of users from the start of this page onward, this page included. Present when `remaining_count` was `exact`, or was a number and there are fewer users than it."""
     remaining_count_at_least: NotRequired[int]
-    r"""A lower bound on the number of users from the start of this page onward, this page included. Present when `remaining_count` was a number and the count stopped at it."""
+    r"""A lower bound on the number of users from the start of this page onward, this page included. Present when `remaining_count` was a number and the count stopped at it or before it."""
 
 
 class Cursor(BaseModel):
@@ -46,7 +46,7 @@ class Cursor(BaseModel):
     r"""The number of users from the start of this page onward, this page included. Present when `remaining_count` was `exact`, or was a number and there are fewer users than it."""
 
     remaining_count_at_least: Optional[int] = None
-    r"""A lower bound on the number of users from the start of this page onward, this page included. Present when `remaining_count` was a number and the count stopped at it."""
+    r"""A lower bound on the number of users from the start of this page onward, this page included. Present when `remaining_count` was a number and the count stopped at it or before it."""
 
     @model_serializer(mode="wrap")
     def _serialize_model_with_info(self, handler, info):

@@ -1363,6 +1363,7 @@ if TYPE_CHECKING:
     from .listorganizationsop import (
         ListOrganizationsRequest,
         ListOrganizationsRequestTypedDict,
+        QueryParamPagination,
     )
     from .listpendingorganizationinvitationsop import (
         ListPendingOrganizationInvitationsRequest,
@@ -1384,6 +1385,10 @@ if TYPE_CHECKING:
     from .listscimgrouprolemappingsop import (
         ListSCIMGroupRoleMappingsRequest,
         ListSCIMGroupRoleMappingsRequestTypedDict,
+    )
+    from .listsigningkeysop import (
+        ListSigningKeysRequest,
+        ListSigningKeysRequestTypedDict,
     )
     from .listssobypassallowlistusersop import (
         ListSSOBypassAllowlistUsersRequest,
@@ -1521,6 +1526,12 @@ if TYPE_CHECKING:
         OAuthApplicationWithSecretTypedDict,
     )
     from .organization import Organization, OrganizationObject, OrganizationTypedDict
+    from .organizationcursorpage import (
+        OrganizationCursorPage,
+        OrganizationCursorPageCursor,
+        OrganizationCursorPageCursorTypedDict,
+        OrganizationCursorPageTypedDict,
+    )
     from .organizationdomain import (
         AffiliationVerification,
         AffiliationVerificationTypedDict,
@@ -1579,11 +1590,19 @@ if TYPE_CHECKING:
         OrganizationMembershipsTypedDict,
     )
     from .organizations import Organizations, OrganizationsTypedDict
+    from .organizations_listorcursorpage import (
+        OrganizationsListOrCursorPage,
+        OrganizationsListOrCursorPageTypedDict,
+    )
     from .organizationsettings import (
         DomainsEnrollmentModes,
         OrganizationSettings,
         OrganizationSettingsObject,
         OrganizationSettingsTypedDict,
+    )
+    from .organizationswithouttotalcount import (
+        OrganizationsWithoutTotalCount,
+        OrganizationsWithoutTotalCountTypedDict,
     )
     from .organizationwithlogo import (
         OrganizationWithLogo,
@@ -1661,6 +1680,10 @@ if TYPE_CHECKING:
     from .pricetransitionrequest import (
         PriceTransitionRequest,
         PriceTransitionRequestTypedDict,
+    )
+    from .promotesigningkeyop import (
+        PromoteSigningKeyRequest,
+        PromoteSigningKeyRequestTypedDict,
     )
     from .proxycheck import ProxyCheck, ProxyCheckObject, ProxyCheckTypedDict
     from .redirecturl import RedirectURL, RedirectURLObject, RedirectURLTypedDict
@@ -1846,6 +1869,10 @@ if TYPE_CHECKING:
         RevokeSessionRequestBodyTypedDict,
         RevokeSessionRequestTypedDict,
     )
+    from .revokesigningkeyop import (
+        RevokeSigningKeyRequest,
+        RevokeSigningKeyRequestTypedDict,
+    )
     from .revokesignintokenop import (
         RevokeSignInTokenRequest,
         RevokeSignInTokenRequestTypedDict,
@@ -1877,6 +1904,10 @@ if TYPE_CHECKING:
     )
     from .rolesetitem import RoleSetItem, RoleSetItemObject, RoleSetItemTypedDict
     from .rolesets import RoleSets, RoleSetsTypedDict
+    from .rollbacksigningkeyop import (
+        RollbackSigningKeyRequest,
+        RollbackSigningKeyRequestTypedDict,
+    )
     from .rotatedirectoryapikeyop import (
         RotateDirectoryAPIKeyRequest,
         RotateDirectoryAPIKeyRequestTypedDict,
@@ -2014,6 +2045,14 @@ if TYPE_CHECKING:
         SetUserProfileImageRequestBodyTypedDict,
         SetUserProfileImageRequestTypedDict,
     )
+    from .signingkey import (
+        SigningKey,
+        SigningKeyAlgorithm,
+        SigningKeyObject,
+        SigningKeyStatus,
+        SigningKeyTypedDict,
+    )
+    from .signingkeys import SigningKeys, SigningKeysTypedDict
     from .signintoken import (
         SignInToken,
         SignInTokenObject,
@@ -2093,6 +2132,8 @@ if TYPE_CHECKING:
         UpdateAPIKeyResponseBodyTypedDict,
     )
     from .updatedirectoryop import (
+        UpdateDirectoryCustomAttributes,
+        UpdateDirectoryCustomAttributesTypedDict,
         UpdateDirectoryRequest,
         UpdateDirectoryRequestBody,
         UpdateDirectoryRequestBodyTypedDict,
@@ -2241,6 +2282,8 @@ if TYPE_CHECKING:
         UpdateSAMLConnectionRequestTypedDict,
     )
     from .updatescimdirectoryop import (
+        UpdateSCIMDirectoryCustomAttributes,
+        UpdateSCIMDirectoryCustomAttributesTypedDict,
         UpdateSCIMDirectoryRequest,
         UpdateSCIMDirectoryRequestBody,
         UpdateSCIMDirectoryRequestBodyTypedDict,
@@ -3371,6 +3414,8 @@ __all__ = [
     "ListSCIMGroupRoleMappingsRequestTypedDict",
     "ListSSOBypassAllowlistUsersRequest",
     "ListSSOBypassAllowlistUsersRequestTypedDict",
+    "ListSigningKeysRequest",
+    "ListSigningKeysRequestTypedDict",
     "ListUserBiometricCredentialsRequest",
     "ListUserBiometricCredentialsRequestTypedDict",
     "ListUserTrustedDevicesRequest",
@@ -3498,6 +3543,10 @@ __all__ = [
     "One",
     "OneTypedDict",
     "Organization",
+    "OrganizationCursorPage",
+    "OrganizationCursorPageCursor",
+    "OrganizationCursorPageCursorTypedDict",
+    "OrganizationCursorPageTypedDict",
     "OrganizationDomain",
     "OrganizationDomainObject",
     "OrganizationDomainTypedDict",
@@ -3538,7 +3587,11 @@ __all__ = [
     "OrganizationWithLogoObject",
     "OrganizationWithLogoTypedDict",
     "Organizations",
+    "OrganizationsListOrCursorPage",
+    "OrganizationsListOrCursorPageTypedDict",
     "OrganizationsTypedDict",
+    "OrganizationsWithoutTotalCount",
+    "OrganizationsWithoutTotalCountTypedDict",
     "Otp",
     "OtpTypedDict",
     "OwnershipVerification",
@@ -3600,6 +3653,8 @@ __all__ = [
     "PreviousSubscriptionItemStatus",
     "PriceTransitionRequest",
     "PriceTransitionRequestTypedDict",
+    "PromoteSigningKeyRequest",
+    "PromoteSigningKeyRequestTypedDict",
     "Proration",
     "ProrationTypedDict",
     "Protocol",
@@ -3610,6 +3665,7 @@ __all__ = [
     "PublicOrganizationData",
     "PublicOrganizationDataTypedDict",
     "QueryParamEnrollmentMode",
+    "QueryParamPagination",
     "QueryParamPayerType",
     "QueryParamStatus",
     "RecordType",
@@ -3768,6 +3824,8 @@ __all__ = [
     "RevokeSessionRequestTypedDict",
     "RevokeSignInTokenRequest",
     "RevokeSignInTokenRequestTypedDict",
+    "RevokeSigningKeyRequest",
+    "RevokeSigningKeyRequestTypedDict",
     "RevokeUserBiometricCredentialRequest",
     "RevokeUserBiometricCredentialRequestTypedDict",
     "RevokeUserTrustedDeviceRequest",
@@ -3790,6 +3848,8 @@ __all__ = [
     "RoleTypedDict",
     "Roles",
     "RolesTypedDict",
+    "RollbackSigningKeyRequest",
+    "RollbackSigningKeyRequestTypedDict",
     "RotateDirectoryAPIKeyRequest",
     "RotateDirectoryAPIKeyRequestTypedDict",
     "RotateMachineSecretKeyRequest",
@@ -3896,6 +3956,13 @@ __all__ = [
     "SignUpVerificationTypedDict",
     "SignUpVerifications",
     "SignUpVerificationsTypedDict",
+    "SigningKey",
+    "SigningKeyAlgorithm",
+    "SigningKeyObject",
+    "SigningKeyStatus",
+    "SigningKeyTypedDict",
+    "SigningKeys",
+    "SigningKeysTypedDict",
     "Source",
     "Status",
     "Strategy",
@@ -3958,6 +4025,8 @@ __all__ = [
     "UpdateAPIKeyRequestTypedDict",
     "UpdateAPIKeyResponseBody",
     "UpdateAPIKeyResponseBodyTypedDict",
+    "UpdateDirectoryCustomAttributes",
+    "UpdateDirectoryCustomAttributesTypedDict",
     "UpdateDirectoryRequest",
     "UpdateDirectoryRequestBody",
     "UpdateDirectoryRequestBodyTypedDict",
@@ -4055,6 +4124,8 @@ __all__ = [
     "UpdateSAMLConnectionRequestBody",
     "UpdateSAMLConnectionRequestBodyTypedDict",
     "UpdateSAMLConnectionRequestTypedDict",
+    "UpdateSCIMDirectoryCustomAttributes",
+    "UpdateSCIMDirectoryCustomAttributesTypedDict",
     "UpdateSCIMDirectoryRequest",
     "UpdateSCIMDirectoryRequestBody",
     "UpdateSCIMDirectoryRequestBodyTypedDict",
@@ -5318,6 +5389,7 @@ _dynamic_imports: dict[str, str] = {
     "ListOrganizationRolesRequestTypedDict": ".listorganizationrolesop",
     "ListOrganizationsRequest": ".listorganizationsop",
     "ListOrganizationsRequestTypedDict": ".listorganizationsop",
+    "QueryParamPagination": ".listorganizationsop",
     "ListPendingOrganizationInvitationsRequest": ".listpendingorganizationinvitationsop",
     "ListPendingOrganizationInvitationsRequestTypedDict": ".listpendingorganizationinvitationsop",
     "ListRedirectURLsRequest": ".listredirecturlsop",
@@ -5330,6 +5402,8 @@ _dynamic_imports: dict[str, str] = {
     "ListSCIMDirectoriesRequestTypedDict": ".listscimdirectoriesop",
     "ListSCIMGroupRoleMappingsRequest": ".listscimgrouprolemappingsop",
     "ListSCIMGroupRoleMappingsRequestTypedDict": ".listscimgrouprolemappingsop",
+    "ListSigningKeysRequest": ".listsigningkeysop",
+    "ListSigningKeysRequestTypedDict": ".listsigningkeysop",
     "ListSSOBypassAllowlistUsersRequest": ".listssobypassallowlistusersop",
     "ListSSOBypassAllowlistUsersRequestTypedDict": ".listssobypassallowlistusersop",
     "ListUserBiometricCredentialsRequest": ".listuserbiometriccredentialsop",
@@ -5443,6 +5517,10 @@ _dynamic_imports: dict[str, str] = {
     "Organization": ".organization",
     "OrganizationObject": ".organization",
     "OrganizationTypedDict": ".organization",
+    "OrganizationCursorPage": ".organizationcursorpage",
+    "OrganizationCursorPageCursor": ".organizationcursorpage",
+    "OrganizationCursorPageCursorTypedDict": ".organizationcursorpage",
+    "OrganizationCursorPageTypedDict": ".organizationcursorpage",
     "AffiliationVerification": ".organizationdomain",
     "AffiliationVerificationTypedDict": ".organizationdomain",
     "EnrollmentMode": ".organizationdomain",
@@ -5483,10 +5561,14 @@ _dynamic_imports: dict[str, str] = {
     "OrganizationMembershipsTypedDict": ".organizationmemberships",
     "Organizations": ".organizations",
     "OrganizationsTypedDict": ".organizations",
+    "OrganizationsListOrCursorPage": ".organizations_listorcursorpage",
+    "OrganizationsListOrCursorPageTypedDict": ".organizations_listorcursorpage",
     "DomainsEnrollmentModes": ".organizationsettings",
     "OrganizationSettings": ".organizationsettings",
     "OrganizationSettingsObject": ".organizationsettings",
     "OrganizationSettingsTypedDict": ".organizationsettings",
+    "OrganizationsWithoutTotalCount": ".organizationswithouttotalcount",
+    "OrganizationsWithoutTotalCountTypedDict": ".organizationswithouttotalcount",
     "OrganizationWithLogo": ".organizationwithlogo",
     "OrganizationWithLogoObject": ".organizationwithlogo",
     "OrganizationWithLogoTypedDict": ".organizationwithlogo",
@@ -5543,6 +5625,8 @@ _dynamic_imports: dict[str, str] = {
     "PreviewTemplateResponseBodyTypedDict": ".previewtemplateop",
     "PriceTransitionRequest": ".pricetransitionrequest",
     "PriceTransitionRequestTypedDict": ".pricetransitionrequest",
+    "PromoteSigningKeyRequest": ".promotesigningkeyop",
+    "PromoteSigningKeyRequestTypedDict": ".promotesigningkeyop",
     "ProxyCheck": ".proxycheck",
     "ProxyCheckObject": ".proxycheck",
     "ProxyCheckTypedDict": ".proxycheck",
@@ -5684,6 +5768,8 @@ _dynamic_imports: dict[str, str] = {
     "RevokeSessionRequestBody": ".revokesessionop",
     "RevokeSessionRequestBodyTypedDict": ".revokesessionop",
     "RevokeSessionRequestTypedDict": ".revokesessionop",
+    "RevokeSigningKeyRequest": ".revokesigningkeyop",
+    "RevokeSigningKeyRequestTypedDict": ".revokesigningkeyop",
     "RevokeSignInTokenRequest": ".revokesignintokenop",
     "RevokeSignInTokenRequestTypedDict": ".revokesignintokenop",
     "RevokeUserBiometricCredentialRequest": ".revokeuserbiometriccredentialop",
@@ -5713,6 +5799,8 @@ _dynamic_imports: dict[str, str] = {
     "RoleSetItemTypedDict": ".rolesetitem",
     "RoleSets": ".rolesets",
     "RoleSetsTypedDict": ".rolesets",
+    "RollbackSigningKeyRequest": ".rollbacksigningkeyop",
+    "RollbackSigningKeyRequestTypedDict": ".rollbacksigningkeyop",
     "RotateDirectoryAPIKeyRequest": ".rotatedirectoryapikeyop",
     "RotateDirectoryAPIKeyRequestTypedDict": ".rotatedirectoryapikeyop",
     "RotateMachineSecretKeyRequest": ".rotatemachinesecretkeyop",
@@ -5819,6 +5907,13 @@ _dynamic_imports: dict[str, str] = {
     "SetUserProfileImageRequestBody": ".setuserprofileimageop",
     "SetUserProfileImageRequestBodyTypedDict": ".setuserprofileimageop",
     "SetUserProfileImageRequestTypedDict": ".setuserprofileimageop",
+    "SigningKey": ".signingkey",
+    "SigningKeyAlgorithm": ".signingkey",
+    "SigningKeyObject": ".signingkey",
+    "SigningKeyStatus": ".signingkey",
+    "SigningKeyTypedDict": ".signingkey",
+    "SigningKeys": ".signingkeys",
+    "SigningKeysTypedDict": ".signingkeys",
     "SignInToken": ".signintoken",
     "SignInTokenObject": ".signintoken",
     "SignInTokenStatus": ".signintoken",
@@ -5889,6 +5984,8 @@ _dynamic_imports: dict[str, str] = {
     "UpdateAPIKeyRequestTypedDict": ".updateapikeyop",
     "UpdateAPIKeyResponseBody": ".updateapikeyop",
     "UpdateAPIKeyResponseBodyTypedDict": ".updateapikeyop",
+    "UpdateDirectoryCustomAttributes": ".updatedirectoryop",
+    "UpdateDirectoryCustomAttributesTypedDict": ".updatedirectoryop",
     "UpdateDirectoryRequest": ".updatedirectoryop",
     "UpdateDirectoryRequestBody": ".updatedirectoryop",
     "UpdateDirectoryRequestBodyTypedDict": ".updatedirectoryop",
@@ -5989,6 +6086,8 @@ _dynamic_imports: dict[str, str] = {
     "UpdateSAMLConnectionRequestBody": ".updatesamlconnectionop",
     "UpdateSAMLConnectionRequestBodyTypedDict": ".updatesamlconnectionop",
     "UpdateSAMLConnectionRequestTypedDict": ".updatesamlconnectionop",
+    "UpdateSCIMDirectoryCustomAttributes": ".updatescimdirectoryop",
+    "UpdateSCIMDirectoryCustomAttributesTypedDict": ".updatescimdirectoryop",
     "UpdateSCIMDirectoryRequest": ".updatescimdirectoryop",
     "UpdateSCIMDirectoryRequestBody": ".updatescimdirectoryop",
     "UpdateSCIMDirectoryRequestBodyTypedDict": ".updatescimdirectoryop",

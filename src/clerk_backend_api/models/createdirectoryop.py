@@ -80,10 +80,10 @@ class CreateDirectoryGroupRoleMappings(BaseModel):
 
 
 class CreateDirectoryRequestBodyTypedDict(TypedDict):
-    enterprise_connection_id: str
-    r"""The ID of the enterprise connection to associate with this directory."""
     provider: str
     r"""The identity provider for this directory."""
+    enterprise_connection_id: NotRequired[str]
+    r"""The ID of the enterprise connection to associate with this directory. Required, except on instances that allow a directory without a connection."""
     name: NotRequired[str]
     r"""A human-friendly name for the directory."""
     group_role_mappings: NotRequired[List[CreateDirectoryGroupRoleMappingsTypedDict]]
@@ -91,11 +91,11 @@ class CreateDirectoryRequestBodyTypedDict(TypedDict):
 
 
 class CreateDirectoryRequestBody(BaseModel):
-    enterprise_connection_id: str
-    r"""The ID of the enterprise connection to associate with this directory."""
-
     provider: str
     r"""The identity provider for this directory."""
+
+    enterprise_connection_id: Optional[str] = None
+    r"""The ID of the enterprise connection to associate with this directory. Required, except on instances that allow a directory without a connection."""
 
     name: Optional[str] = None
     r"""A human-friendly name for the directory."""
@@ -108,7 +108,9 @@ class CreateDirectoryRequestBody(BaseModel):
         return serialize_with_info(self.serialize_model, handler, info)
 
     def serialize_model(self, handler):
-        optional_fields = set(["name", "group_role_mappings"])
+        optional_fields = set(
+            ["enterprise_connection_id", "name", "group_role_mappings"]
+        )
         exclude_none = current_exclude_none()
         skip_filtered = exclude_none is False or current_filtered_dump()
         serialized = handler(self)
